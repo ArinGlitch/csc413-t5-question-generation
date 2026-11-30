@@ -1,0 +1,23 @@
+% Abstract draft. Data facts are final (reports/data_stats.json). Everything in \todo{...}
+% must be replaced with measured results from reports/results.csv before submission;
+% do not describe planned runs as completed. Needs \usepackage{xcolor} for the marker.
+\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{abstract}
+Practice questions help students check their understanding, but writing new ones takes
+instructors time. We study automatic question generation: given a text passage, a model
+writes a natural-language question that the passage answers. We fine-tune two independent
+copies of T5-small, a pretrained encoder--decoder Transformer, on the Stanford Question
+Answering Dataset (SQuAD) 1.1. The answer-agnostic model receives only the passage, matching
+our intended use where instructors do not select answers. The answer-aware model also
+receives a target answer from the passage. After removing duplicate questions, we split the
+data by Wikipedia article into 79,049 training, 8,372 validation and 10,534 test examples, so
+no article appears in more than one split. We compare the two models with BLEU, ROUGE-L and
+METEOR, which measure word overlap with a human-written reference question, and with a
+qualitative review of relevance and answerability.
+\todo{One sentence with the main quantitative result, e.g.\ the answer-aware model's BLEU /
+ROUGE-L / METEOR against the answer-agnostic model's, on the test set.}
+\todo{One sentence with the main qualitative finding, e.g.\ the most common failure pattern.}
+Because 58\% of SQuAD questions are ``what'' questions and only 1.4\% are ``why'' questions,
+\todo{state what this means for the question types the models generate, once measured}.
+\end{abstract}

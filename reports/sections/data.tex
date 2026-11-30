@@ -1,0 +1,141 @@
+% Data section. Every number below comes from reports/data_stats.json, produced by
+% `python -m qg.data.preprocess && python -m qg.data.stats` (seed 42). Figures are drawn
+% 5.5 in wide with 9 pt text, so include them at \linewidth to keep text at body size.
+% Citation keys must match the report's .bib file: rajpurkar2016squad, raffel2020t5.
+% Needs \usepackage{booktabs} and \usepackage{graphicx} (both standard with the NeurIPS template).
+
+\section{Data}
+\label{sec:data}
+
+\subsection{Dataset}
+
+We use the Stanford Question Answering Dataset (SQuAD) 1.1~\citep{rajpurkar2016squad}. Each
+example pairs a \emph{passage} (one paragraph of an English Wikipedia \emph{article}) with a
+question written by a crowdworker and the answer to that question, which is a span of text
+copied from the passage together with its character offset. The official training split has
+87,599 examples from 442 articles, and the official development split has 10,570 examples
+from 48 different articles. The development split's answers are public, but SQuAD's own test
+set is hidden, so we use the official development split as our held-out test set. Question
+generation reverses SQuAD's original task: the question becomes the target, and the passage
+(plus the answer, in the answer-aware setting) becomes the input.
+
+\subsection{Cleaning}
+
+We keep the first annotated answer for each question, strip surrounding whitespace from
+questions, and remove an example if its question or answer is empty or if the answer text does
+not match the passage at its stated offset (no examples failed these checks). Two rules removed
+examples, and every removed example is logged with its reason:
+
+\begin{itemize}
+  \item \textbf{Duplicate questions.} When the same question appears more than once for the
+    same passage, we keep only its first occurrence. This removed 175 training and 35 test
+    examples. Of the 175, 166 are exact repeats and 9 differ only by trailing whitespace.
+    Keeping them would double-count those targets during training and evaluation.
+  \item \textbf{Answers read as missing values.} Three training answers and one test answer are
+    the literal strings ``None'' or ``null''. They are valid spans (for example, ``\emph{None}
+    of the children came back''), but common data loaders such as pandas silently convert these
+    strings to missing values. We remove them so that results do not depend on the loader.
+    Lowercase ``none'' is not affected and is kept.
+\end{itemize}
+
+\noindent Table~\ref{tab:splits} gives the number of examples left after cleaning.
+
+\subsection{Splits and leakage checks}
+
+Because SQuAD's test answers are hidden, we create our own validation set from the official
+training split for tuning hyperparameters and selecting checkpoints. We split by whole
+article: 44 of the 442 training articles (10\%, chosen with random seed 42) form the
+validation set. A passage-level split would let validation passages share a topic, and often
+named entities and phrasing, with training passages from the same article, which would make
+validation scores optimistic. Both model variants use the same three splits.
+
+After splitting, we verify that no two splits share an article title, a passage, or a
+passage--question pair; preprocessing stops if any check fails, and all counts were zero.
+Ten short, generic question strings (for example, ``Who wrote the Divine Comedy?'') appear in
+two splits but are asked about different articles, so we do not treat them as leakage.
+
+\begin{table}[t]
+  \caption{Examples, articles and passages in each split after cleaning. Train and validation
+    are both drawn from the official SQuAD training split (87,599 examples), from which 175
+    duplicate questions and 3 ``None''/``null'' answers were removed before splitting. Test is
+    the official development split (10,570 examples), from which 35 duplicates and 1 ``None''
+    answer were removed.}
+  \label{tab:splits}
+  \centering
+  \begin{tabular}{lrrr}
+    \toprule
+    Split & Examples & Articles & Passages \\
+    \midrule
+    Train      & 79,049 & 398 & 16,999 \\
+    Validation &  8,372 &  44 &  1,892 \\
+    Test       & 10,534 &  48 &  2,067 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Statistics of the training split}
+
+Figure~\ref{fig:word-lengths} shows how long passages, questions and answers are in the
+training split. Passages average 116.7 words (median 107, 95th percentile 210, maximum 653).
+Questions average 10.1 words (median 10, 95th percentile 17). Answers are short: the median
+is two words, 34.4\% are a single word and 75.0\% are at most three words.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/data_word_lengths.pdf}
+  \caption{Length in words of training passages (left, each passage counted once), questions
+    (middle) and answers (right). All three distributions are right-skewed. Most passages are
+    50 to 200 words long (88\%), most questions 6 to 14 words (83\%), and most answers 1 to 3
+    words (75\%). The rightmost answer bar also counts the 516 answers (0.7\%) longer than 20
+    words.}
+  \label{fig:word-lengths}
+\end{figure}
+
+\paragraph{One passage, many questions.} Each passage has 4.65 questions on average (median 5,
+maximum 24). The answer-agnostic model therefore sees the same input with several different
+correct targets, and a reference-based metric scores it against only one of them. This is why
+we pair BLEU, ROUGE-L and METEOR with a qualitative review.
+
+\paragraph{Question types.} Classifying each question by the first question word it contains,
+58.0\% are ``what'' questions, 10.8\% ``who'' (including ``whom'' and ``whose''), 10.6\%
+``how'', 6.8\% ``which'', 6.5\% ``when'', 4.2\% ``where'' and only 1.4\% ``why''; 1.8\% contain
+none of these words. The training data thus favours factual recall over explanation.
+
+\paragraph{Answer position and wording.} 43.6\% of answers start in the first third of their
+passage, 30.1\% in the middle third and 26.3\% in the last third, so answers late in long
+passages are the ones at risk from truncation. On average, 64.5\% of a question's words also
+occur in its passage, so questions reuse much of the passage's wording while still
+rephrasing it.
+
+\subsection{Input formats, tokenization and truncation}
+
+The two variants differ only in their input text:
+\begin{itemize}
+  \item answer-agnostic: \texttt{generate question: context: [passage]}
+  \item answer-aware: \texttt{generate question: answer: [answer] context: [passage]}
+\end{itemize}
+T5's SentencePiece tokenizer~\citep{raffel2020t5} splits text into \emph{subword tokens},
+pieces of words drawn from a fixed vocabulary of about 32,000 entries, so token counts exceed
+word counts.
+We cap inputs at 512 tokens and target questions at 64 tokens, and truncate anything longer
+from the right. Figure~\ref{fig:token-lengths} shows that nearly every example fits. Only
+0.35\% of answer-aware inputs and 0.29\% of answer-agnostic inputs exceed 512 tokens, and only
+one target question exceeds 64.
+
+Truncation matters only if it removes the passage text containing the answer. This happens in
+22 training examples (0.03\%) in the answer-aware format and 19 in the answer-agnostic
+format, and in 13 test examples (0.12\%). The answer string in the answer-aware prefix is never
+truncated. Because so few examples are affected, we keep plain truncation for both variants
+rather than filtering examples or splitting long passages into windows. Training and
+generation share one encoding function, so both apply exactly the same limits.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/data_token_lengths.pdf}
+  \caption{Length in subword tokens of training inputs in the answer-agnostic format (left)
+    and answer-aware format (middle), and of target questions (right). Dashed lines mark the
+    truncation limits of 512 input tokens and 64 target tokens. Inputs peak near 150 tokens and
+    targets near 13, so almost all examples lie well below their limit. Only 0.35\% of inputs
+    and one target exceed a limit.}
+  \label{fig:token-lengths}
+\end{figure}

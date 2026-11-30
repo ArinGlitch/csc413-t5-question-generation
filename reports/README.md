@@ -6,7 +6,7 @@ This outline is a planning scaffold, not a finished paper or a bundled NeurIPS t
 
 1. Abstract and introduction: research question and motivation (~1.5 pages).
 2. Background and related work (at most ~1 page); incorporate TA feedback.
-3. Data (~1–1.5 pages): SQuAD source, cleaning, passage-level splits, summary statistics.
+3. Data (~1–1.5 pages): SQuAD source, cleaning, article-level splits, summary statistics.
 4. Model (~1 page): architecture figure, parameter count and both prompt formats.
 5. Results and discussion (~2–3 pages): baseline justification, BLEU/ROUGE-L/METEOR,
    hyperparameter search, training curves, actual success/failure cases, error analysis.
@@ -24,3 +24,9 @@ Do not describe planned runs as completed experiments. Copy real parameter count
 - [ ] Add real data statistics, curves, tuning details and successful/unsuccessful examples.
 - [ ] Complete exactly 8 main pages in the official NeurIPS template.
 - [ ] Submit report and root `github.txt` by December 8, 2026.
+
+## Drafted sections
+
+- `sections/data.tex`: Data section; numbers come from `data_stats.json`.
+- `sections/abstract.tex`: Abstract; the data facts are final, and the result sentences are
+  marked `\todo{}` until real results exist.
