@@ -65,8 +65,11 @@ The official training split is partitioned by **whole passage** into train/valid
 (approximately 90/10 by passage, seed 42). Official validation is reserved as our held-out
 test set. Training passages overlapping test are removed. Invalid answer offsets and empty
 questions/answers are removed; question whitespace is stripped; the first annotated answer
-is used. No augmentation is applied. The manifest records counts, average passage word
-lengths, fingerprints and file hashes. Report actual statistics from this manifest.
+is used. Repeated (passage, stripped question) pairs keep only their first copy, and answers
+that are literally `None` or `null` are dropped (these are real spans, but common loaders read
+them as missing values). Every removed row is logged with its reason in `dropped.jsonl`.
+No augmentation is applied. The manifest records counts, per-split drop counts by reason,
+average passage word lengths, fingerprints and file hashes. Report actual statistics from this manifest.
 
 Both modes use identical splits. The answer-agnostic mode is the baseline for testing the
 value of explicit answer conditioning. A passage may have multiple target questions,
