@@ -1,7 +1,7 @@
 % Data section. Every number below comes from reports/data_stats.json, produced by
 % `python -m qg.data.preprocess && python -m qg.data.stats` (seed 42). Figures are drawn
 % 5.5 in wide with 9 pt text, so include them at \linewidth to keep text at body size.
-% Citation keys must match the report's .bib file: rajpurkar2016squad, raffel2020t5.
+% Citation keys must match the report's .bib file: rajpurkar2016squad, raffel2020exploring.
 % Needs \usepackage{booktabs} and \usepackage{graphicx} (both standard with the NeurIPS template).
 
 \section{Data}
@@ -23,22 +23,18 @@ generation reverses SQuAD's original task: the question becomes the target, and 
 
 We keep the first annotated answer for each question, strip surrounding whitespace from
 questions, and remove an example if its question or answer is empty or if the answer text does
-not match the passage at its stated offset (no examples failed these checks). Two rules removed
-examples, and every removed example is logged with its reason:
+not match the passage at its stated offset (no examples failed these checks). The only rule
+that removed examples targets duplicate questions: when the same question appears more than
+once for the same passage, we keep only its first occurrence. This removed 175 training and 35
+test examples. Of the 175, 166 are exact repeats and 9 differ only by trailing whitespace.
+Keeping them would double-count those targets during training and evaluation. Every removed
+example is logged with its reason.
 
-\begin{itemize}
-  \item \textbf{Duplicate questions.} When the same question appears more than once for the
-    same passage, we keep only its first occurrence. This removed 175 training and 35 test
-    examples. Of the 175, 166 are exact repeats and 9 differ only by trailing whitespace.
-    Keeping them would double-count those targets during training and evaluation.
-  \item \textbf{Answers read as missing values.} Three training answers and one test answer are
-    the literal strings ``None'' or ``null''. They are valid spans (for example, ``\emph{None}
-    of the children came back''), but common data loaders such as pandas silently convert these
-    strings to missing values. We remove them so that results do not depend on the loader.
-    Lowercase ``none'' is not affected and is kept.
-\end{itemize}
-
-\noindent Table~\ref{tab:splits} gives the number of examples left after cleaning.
+Three training answers and one test answer are the literal strings ``None'' or ``null''.
+Common data loaders such as pandas read these strings as missing values, but they are valid
+answer spans (for example, ``\emph{None} of the children came back''), so we keep them and
+load the data with a reader that preserves them. Table~\ref{tab:splits} gives the number of
+examples left after cleaning.
 
 \subsection{Splits and leakage checks}
 
@@ -57,18 +53,17 @@ two splits but are asked about different articles, so we do not treat them as le
 \begin{table}[t]
   \caption{Examples, articles and passages in each split after cleaning. Train and validation
     are both drawn from the official SQuAD training split (87,599 examples), from which 175
-    duplicate questions and 3 ``None''/``null'' answers were removed before splitting. Test is
-    the official development split (10,570 examples), from which 35 duplicates and 1 ``None''
-    answer were removed.}
+    duplicate questions were removed before splitting. Test is the official development split
+    (10,570 examples), from which 35 duplicate questions were removed.}
   \label{tab:splits}
   \centering
   \begin{tabular}{lrrr}
     \toprule
     Split & Examples & Articles & Passages \\
     \midrule
-    Train      & 79,049 & 398 & 16,999 \\
+    Train      & 79,052 & 398 & 16,999 \\
     Validation &  8,372 &  44 &  1,892 \\
-    Test       & 10,534 &  48 &  2,067 \\
+    Test       & 10,535 &  48 &  2,067 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -114,7 +109,7 @@ The two variants differ only in their input text:
   \item answer-agnostic: \texttt{generate question: context: [passage]}
   \item answer-aware: \texttt{generate question: answer: [answer] context: [passage]}
 \end{itemize}
-T5's SentencePiece tokenizer~\citep{raffel2020t5} splits text into \emph{subword tokens},
+T5's SentencePiece tokenizer~\citep{raffel2020exploring} splits text into \emph{subword tokens},
 pieces of words drawn from a fixed vocabulary of about 32,000 entries, so token counts exceed
 word counts.
 We cap inputs at 512 tokens and target questions at 64 tokens, and truncate anything longer

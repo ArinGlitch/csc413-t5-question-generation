@@ -20,7 +20,9 @@ WORD = re.compile(r"\w+")
 
 def summary(values):
     values = sorted(values)
-    return dict(mean=round(statistics.fmean(values), 2), median=statistics.median(values),
+    median = statistics.median(values)
+    return dict(mean=round(statistics.fmean(values), 2),
+                median=int(median) if median == int(median) else median,
                 p95=values[min(len(values) - 1, int(0.95 * len(values)))], max=values[-1])
 
 

@@ -76,7 +76,7 @@ No augmentation is applied. The manifest records counts, per-split drop counts b
 average passage word lengths, fingerprints, file hashes and a leakage check (no article,
 passage or passage–question pair is shared between any two splits; preprocessing stops if one is).
 
-Final splits: 79,049 train / 8,372 validation / 10,534 test examples from 398 / 44 / 48
+Final splits: 79,052 train / 8,372 validation / 10,535 test examples from 398 / 44 / 48
 articles. `python -m qg.data.stats` recomputes the dataset statistics and truncation audit
 into `reports/data_stats.json` and draws `figures/data_word_lengths.pdf` and
 `figures/data_token_lengths.pdf`; cite numbers from that file.
@@ -88,9 +88,9 @@ which makes answer-agnostic targets ambiguous.
 **Truncation policy:** inputs are right-truncated to 512 tokens and target questions to 64,
 identically for both modes, with no filtering or windowing. Both training and generation call
 `qg.common.encode_sources`, so they cannot drift apart. The audit found 0.35% of answer-aware
-training inputs exceed 512 tokens and the answer span is cut off in 22 of 79,049 training
+training inputs exceed 512 tokens and the answer span is cut off in 22 of 79,052 training
 examples (0.03%); one training question exceeds 64 tokens. On test, the answer span is cut off
-in 13 of 10,534 examples (0.12%). The answer prefix itself is never truncated.
+in 13 of 10,535 examples (0.12%). The answer prefix itself is never truncated.
 
 ## Training and tuning
 

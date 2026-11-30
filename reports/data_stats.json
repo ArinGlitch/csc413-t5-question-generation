@@ -3,9 +3,9 @@
   "max_source_length": 512,
   "max_target_length": 64,
   "split_sha256": {
-    "train": "168b310afc866a68ddcd278a197b6f696b2f9249dbe6053e8cb487870f1cdd29",
+    "train": "88fa59a9b424548f4ead4e7b93d06491af645000d71533042bb5fe9f63ac6950",
     "validation": "846c7f7f00f820e673ca6fa5bdc8f99333aaa66b60b92480346492e19bbd3f6e",
-    "test": "6cc867ec96a1d6cb97e07c532ac45f97312dee15ab6fcb457ce6601468f32a76"
+    "test": "775fc9e3326cb50ce59e97503a1ad745f59a47aa124bed54d43cffbad056d56e"
   },
   "cleaning": {
     "raw_examples": {
@@ -14,12 +14,10 @@
     },
     "dropped": {
       "test": {
-        "duplicate": 35,
-        "null_answer": 1
+        "duplicate": 35
       },
       "train": {
-        "duplicate": 175,
-        "null_answer": 3
+        "duplicate": 175
       }
     }
   },
@@ -49,7 +47,7 @@
   "figures_from": "train",
   "splits": {
     "train": {
-      "examples": 79049,
+      "examples": 79052,
       "articles": 398,
       "passages": 16999,
       "context_words_per_passage": {
@@ -137,19 +135,19 @@
       "passages": 1892,
       "context_words_per_passage": {
         "mean": 116.27,
-        "median": 108.0,
+        "median": 108,
         "p95": 202,
         "max": 413
       },
       "question_words": {
         "mean": 10.17,
-        "median": 10.0,
+        "median": 10,
         "p95": 17,
         "max": 34
       },
       "answer_words": {
         "mean": 3.11,
-        "median": 2.0,
+        "median": 2,
         "p95": 10,
         "max": 28
       },
@@ -157,7 +155,7 @@
       "answers_at_most_three_words_pct": 75.0,
       "questions_per_passage": {
         "mean": 4.42,
-        "median": 5.0,
+        "median": 5,
         "p95": 5,
         "max": 13
       },
@@ -181,7 +179,7 @@
         "answer_agnostic": {
           "source_tokens": {
             "mean": 180.73,
-            "median": 166.0,
+            "median": 166,
             "p95": 312,
             "max": 646
           },
@@ -193,7 +191,7 @@
         "answer_aware": {
           "source_tokens": {
             "mean": 187.69,
-            "median": 174.0,
+            "median": 174,
             "p95": 320,
             "max": 655
           },
@@ -205,7 +203,7 @@
         "target": {
           "target_tokens": {
             "mean": 14.79,
-            "median": 14.0,
+            "median": 14,
             "p95": 24,
             "max": 53
           },
@@ -215,7 +213,7 @@
       }
     },
     "test": {
-      "examples": 10534,
+      "examples": 10535,
       "articles": 48,
       "passages": 2067,
       "context_words_per_passage": {
@@ -226,13 +224,13 @@
       },
       "question_words": {
         "mean": 10.23,
-        "median": 10.0,
+        "median": 10,
         "p95": 17,
         "max": 33
       },
       "answer_words": {
         "mean": 3.01,
-        "median": 2.0,
+        "median": 2,
         "p95": 9,
         "max": 29
       },
@@ -264,19 +262,19 @@
         "answer_agnostic": {
           "source_tokens": {
             "mean": 184.9,
-            "median": 169.0,
+            "median": 169,
             "p95": 324,
             "max": 871
           },
           "over_limit": 72,
-          "over_limit_pct": 0.684,
+          "over_limit_pct": 0.683,
           "answer_span_truncated": 12,
           "answer_span_truncated_pct": 0.114
         },
         "answer_aware": {
           "source_tokens": {
             "mean": 191.56,
-            "median": 176.0,
+            "median": 176,
             "p95": 331,
             "max": 887
           },
@@ -288,7 +286,7 @@
         "target": {
           "target_tokens": {
             "mean": 14.72,
-            "median": 14.0,
+            "median": 14,
             "p95": 23,
             "max": 46
           },
