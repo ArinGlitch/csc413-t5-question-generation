@@ -4,7 +4,7 @@ import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
-from qg.common import prompt, write_json
+from qg.common import encode_sources, write_json
 
 
 def main():
@@ -33,8 +33,7 @@ def main():
             data[split] = data[split].select(range(min(limit, len(data[split]))))
     def encode(batch):
         rows = [dict(context=c, answer=a) for c,a in zip(batch["context"], batch["answer"])]
-        features = tokenizer([prompt(r, cfg["mode"]) for r in rows],
-                             max_length=cfg["max_source_length"], truncation=True)
+        features = encode_sources(tokenizer, rows, cfg["mode"], cfg["max_source_length"])
         features["labels"] = tokenizer(text_target=batch["question"],
                                        max_length=cfg["max_target_length"], truncation=True)["input_ids"]
         return features

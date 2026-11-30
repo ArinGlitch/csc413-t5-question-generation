@@ -1,4 +1,4 @@
-"""SQuAD 1.1: passage-grouped validation; official validation reserved for test."""
+"""SQuAD 1.1: article-grouped validation; official validation reserved for test."""
 import argparse
 import hashlib
 import random
@@ -49,17 +49,42 @@ def normalize(rows, dropped=None, split=None):
     return cleaned
 
 
-def split_passages(rows, validation_fraction=0.1, seed=42):
+def split_articles(rows, validation_fraction=0.1, seed=42):
+    """Hold out whole Wikipedia articles (grouped by title) for validation.
+
+    With SQuAD's 442 training articles and the default fraction, 44 articles are held out.
+    Splitting by article keeps passages about the same topic out of both splits.
+    """
     if not 0 < validation_fraction < 1:
         raise ValueError("validation_fraction must be between zero and one")
-    contexts = sorted({r["context"] for r in rows})
-    if len(contexts) < 2:
-        raise ValueError("Need at least two distinct passages")
-    random.Random(seed).shuffle(contexts)
-    count = min(len(contexts)-1, max(1, round(len(contexts)*validation_fraction)))
-    val_contexts = set(contexts[:count])
-    return ([r for r in rows if r["context"] not in val_contexts],
-            [r for r in rows if r["context"] in val_contexts])
+    titles = sorted({r["title"] for r in rows})
+    if len(titles) < 2:
+        raise ValueError("Need at least two distinct articles")
+    random.Random(seed).shuffle(titles)
+    count = min(len(titles)-1, max(1, round(len(titles)*validation_fraction)))
+    val_titles = set(titles[:count])
+    return ([r for r in rows if r["title"] not in val_titles],
+            [r for r in rows if r["title"] in val_titles])
+
+
+def leakage_report(splits):
+    """Count articles, passages and questions shared between every pair of splits.
+
+    Shared articles, passages or (passage, question) pairs are leakage and fail the check.
+    Identical question strings on different passages (e.g. "What year was it founded?") are
+    recorded for information only.
+    """
+    keys = dict(shared_articles=lambda r: r["title"], shared_passages=lambda r: r["context"],
+                shared_passage_questions=lambda r: (r["context"], r["question"]),
+                shared_question_strings=lambda r: r["question"])
+    sets = {name: {k: {f(r) for r in rows} for k, f in keys.items()}
+            for name, rows in splits.items()}
+    names, pairs = list(splits), {}
+    for i, a in enumerate(names):
+        for b in names[i+1:]:
+            pairs[f"{a}/{b}"] = {k: len(sets[a][k] & sets[b][k]) for k in keys}
+    passed = all(p[k] == 0 for p in pairs.values() for k in keys if k != "shared_question_strings")
+    return dict(passed=passed, pairs=pairs)
 
 
 def main():
@@ -72,23 +97,30 @@ def main():
     raw = load_dataset("rajpurkar/squad")
     dropped = []
     test = normalize(raw["validation"], dropped, split="test")
-    test_contexts = {r["context"] for r in test}
+    test_titles, test_contexts = {r["title"] for r in test}, {r["context"] for r in test}
     original_train = normalize(raw["train"], dropped, split="train")
-    pool = [r for r in original_train if r["context"] not in test_contexts]
-    dropped += [dict(split="train", id=r["id"], reason="test_passage_overlap", title=r["title"],
+    overlaps = lambda r: r["title"] in test_titles or r["context"] in test_contexts
+    pool = [r for r in original_train if not overlaps(r)]
+    dropped += [dict(split="train", id=r["id"], reason="test_overlap", title=r["title"],
                      question=r["question"], answer=r["answer"])
-                for r in original_train if r["context"] in test_contexts]
-    train, validation = split_passages(pool, args.validation_fraction, args.seed)
+                for r in original_train if overlaps(r)]
+    train, validation = split_articles(pool, args.validation_fraction, args.seed)
     splits = dict(train=train, validation=validation, test=test)
-    context_sets = [{r["context"] for r in rows} for rows in splits.values()]
-    assert all(not a & b for i, a in enumerate(context_sets) for b in context_sets[i+1:])
+    leakage = leakage_report(splits)
+    if not leakage["passed"]:
+        raise SystemExit(f"Data leakage between splits: {leakage['pairs']}")
+    if not all(isinstance(r["answer"], str) and r["answer"] for rows in splits.values() for r in rows):
+        raise SystemExit("Every row needs a non-empty plain-string answer for prompt()")
     out = Path(args.output_dir)
     stats = {}
     for name, rows in splits.items():
         write_jsonl(out / f"{name}.jsonl", rows)
-        stats[name] = dict(examples=len(rows), passages=len({r["context"] for r in rows}),
+        stats[name] = dict(examples=len(rows), articles=len({r["title"] for r in rows}),
+                           passages=len({r["context"] for r in rows}),
                            mean_context_words=sum(len(r["context"].split()) for r in rows)/len(rows),
                            sha256=hashlib.sha256((out / f"{name}.jsonl").read_bytes()).hexdigest())
+    write_json(out / "articles.json", {name: sorted({r["title"] for r in rows})
+                                       for name, rows in splits.items()})
     write_jsonl(out / "dropped.jsonl", dropped)
     dropped_counts = {}
     for d in dropped:
@@ -98,8 +130,10 @@ def main():
                raw_examples={k: len(v) for k, v in raw.items()},
                dropped={k: dict(sorted(v.items())) for k, v in dropped_counts.items()},
                removed_train_test_overlap=len(original_train)-len(pool),
+               leakage=leakage,
                dataset_fingerprints={k: v._fingerprint for k,v in raw.items()}))
     print(stats)
+    print("leakage check passed:", leakage["passed"])
     print("dropped:", {k: dict(v) for k, v in dropped_counts.items()})
 
 if __name__ == "__main__":

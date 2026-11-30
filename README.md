@@ -18,6 +18,7 @@ python -m pip install --upgrade pip
 pip install -e .
 python -m nltk.downloader wordnet omw-1.4
 python -m qg.data.preprocess
+python -m qg.data.stats
 python -m qg.models.train --config configs/answer_agnostic.json
 python -m qg.models.train --config configs/answer_aware.json
 python -m qg.models.generate --run-dir checkpoints/answer_agnostic --output outputs/answer_agnostic.jsonl
@@ -61,22 +62,35 @@ Source: [SQuAD 1.1](https://huggingface.co/datasets/rajpurkar/squad), English Wi
 passages with human-written questions and extractive answers. Download via Hugging Face;
 do not commit the data. Review the source's terms before redistributing examples.
 
-The official training split is partitioned by **whole passage** into train/validation
-(approximately 90/10 by passage, seed 42). Official validation is reserved as our held-out
-test set. Training passages overlapping test are removed. Invalid answer offsets and empty
+The official training split is partitioned by **whole Wikipedia article** (grouped by title)
+into train/validation: 44 of its 442 articles are held out for validation (10%, seed 42), and
+the held-out titles are listed in `articles.json`. Official validation is reserved as our
+held-out test set; training articles or passages that also appear in test would be removed
+(there are none). Invalid answer offsets and empty
 questions/answers are removed; question whitespace is stripped; the first annotated answer
 is used. Repeated (passage, stripped question) pairs keep only their first copy. Answers such
 as `None` or `null` are real passage spans and are kept; load the JSONL with a reader that does
 not turn these strings into missing values. Every removed row is logged with its reason in
 `dropped.jsonl`.
 No augmentation is applied. The manifest records counts, per-split drop counts by reason,
-average passage word lengths, fingerprints and file hashes. Report actual statistics from this manifest.
+average passage word lengths, fingerprints, file hashes and a leakage check (no article,
+passage or passage–question pair is shared between any two splits; preprocessing stops if one is).
+
+Final splits: 79,049 train / 8,372 validation / 10,534 test examples from 398 / 44 / 48
+articles. `python -m qg.data.stats` recomputes the dataset statistics and truncation audit
+into `reports/data_stats.json` and draws `figures/data_word_lengths.pdf` and
+`figures/data_token_lengths.pdf`; cite numbers from that file.
 
 Both modes use identical splits. The answer-agnostic mode is the baseline for testing the
 value of explicit answer conditioning. A passage may have multiple target questions,
-which makes answer-agnostic targets ambiguous. Tokenization truncates to 512 source tokens
-and 64 target tokens; audit truncation (including whether answer evidence is lost) before
-final experiments. The answer prefix stays near the start, but its evidence may be truncated.
+which makes answer-agnostic targets ambiguous.
+
+**Truncation policy:** inputs are right-truncated to 512 tokens and target questions to 64,
+identically for both modes, with no filtering or windowing. Both training and generation call
+`qg.common.encode_sources`, so they cannot drift apart. The audit found 0.35% of answer-aware
+training inputs exceed 512 tokens and the answer span is cut off in 22 of 79,049 training
+examples (0.03%); one training question exceeds 64 tokens. On test, the answer span is cut off
+in 13 of 10,534 examples (0.12%). The answer prefix itself is never truncated.
 
 ## Training and tuning
 

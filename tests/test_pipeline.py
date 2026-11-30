@@ -1,15 +1,35 @@
+import json
 import unittest
-from qg.common import prompt
-from qg.data.preprocess import normalize, split_passages
+from qg.common import encode_sources, prompt
+from qg.data.preprocess import leakage_report, normalize, split_articles
+from qg.data.stats import question_type, word_overlap
 from qg.evaluation.evaluate import align
 
 class PipelineTests(unittest.TestCase):
-    def test_group_split_no_leakage_and_reproducible(self):
-        rows = [dict(id=str(i), context=str(i//3)) for i in range(30)]
-        a,b = split_passages(rows, 0.2, 42)
+    def test_article_split_no_leakage_and_reproducible(self):
+        # 10 articles, each with 3 passages of 2 questions.
+        rows = [dict(id=str(i), title=f"A{i // 6}", context=f"P{i // 2}", question=f"Q{i}?")
+                for i in range(60)]
+        a, b = split_articles(rows, 0.2, 42)
+        self.assertEqual(len({r["title"] for r in b}), 2)
+        self.assertFalse({r["title"] for r in a} & {r["title"] for r in b})
         self.assertFalse({r["context"] for r in a} & {r["context"] for r in b})
-        self.assertEqual(len(a)+len(b), len(rows))
-        self.assertEqual((a,b), split_passages(rows,0.2,42))
+        self.assertEqual(len(a) + len(b), len(rows))
+        self.assertEqual((a, b), split_articles(rows, 0.2, 42))
+        self.assertNotEqual(b, split_articles(rows, 0.2, 7)[1])
+
+    def test_article_split_holds_out_44_of_442(self):
+        rows = [dict(id=str(i), title=f"A{i}", context=f"P{i}", question="Q?") for i in range(442)]
+        self.assertEqual(len(split_articles(rows, 0.1, 42)[1]), 44)
+
+    def test_leakage_report_flags_shared_articles_and_passages(self):
+        row = dict(id="a", title="T", context="P", question="Q?")
+        clean = leakage_report(dict(train=[row], test=[dict(row, id="b", title="U", context="R")]))
+        self.assertTrue(clean["passed"])
+        report = leakage_report(dict(train=[row], test=[dict(row, id="b")]))
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["pairs"]["train/test"]["shared_articles"], 1)
+        self.assertEqual(report["pairs"]["train/test"]["shared_passage_questions"], 1)
 
     def test_invalid_answer_is_removed(self):
         base = dict(id="a", title="Example", context="An apple", question="What?",
@@ -45,6 +65,32 @@ class PipelineTests(unittest.TestCase):
                  answers=dict(text=["apple"], answer_start=[3]))
         with self.assertRaises(ValueError):
             normalize([r, dict(r, question="Other?")])
+
+    def test_processed_rows_build_both_prompts(self):
+        raw = dict(id="a", title="T", context="An apple a day", question=" What fruit? ",
+                   answers=dict(text=["apple"], answer_start=[3]))
+        row = json.loads(json.dumps(normalize([raw])[0]))  # round-trip as JSONL does
+        self.assertIsInstance(row["answer"], str)
+        self.assertEqual(prompt(row, "answer_agnostic"),
+                         "generate question: context: An apple a day")
+        self.assertEqual(prompt(row, "answer_aware"),
+                         "generate question: answer: apple context: An apple a day")
+
+    def test_encode_sources_truncates_identically_for_any_caller(self):
+        calls = []
+        tokenizer = lambda texts, **kw: calls.append((texts, kw)) or kw
+        rows = [dict(context="An apple", answer="apple")]
+        encode_sources(tokenizer, rows, "answer_aware", 512)
+        encode_sources(tokenizer, rows, "answer_aware", 512, padding=True, return_tensors="pt")
+        for texts, kw in calls:
+            self.assertEqual(texts, ["generate question: answer: apple context: An apple"])
+            self.assertEqual((kw["max_length"], kw["truncation"]), (512, True))
+
+    def test_question_type_and_overlap(self):
+        self.assertEqual(question_type("In what year?"), "what")
+        self.assertEqual(question_type("Whose idea was it?"), "who")
+        self.assertEqual(question_type("Name the river."), "other")
+        self.assertEqual(word_overlap("What river?", "The river flows."), 0.5)
 
     def test_prompt_modes(self):
         r = dict(context="An apple", answer="apple")
