@@ -6,17 +6,13 @@ from collections import Counter
 from pathlib import Path
 from qg.common import write_json, write_jsonl
 
-# Answers that pandas' default CSV/JSON reader turns into NaN. In SQuAD they are real
-# extractive spans ("None of the children came back"), but the team chose to drop them so
-# the cleaned data never depends on how a loader interprets them. Lowercase "none" is kept.
-NULL_ANSWERS = frozenset({"None", "null"})
-
 
 def normalize(rows, dropped=None, split=None):
     """Clean raw SQuAD rows, keeping the first answer and the first copy of each question.
 
-    Rows are removed for an empty question or answer, a null-like answer, an answer offset
-    that does not match the passage, or a repeated (passage, stripped question) pair. When
+    Rows are removed for an empty question or answer, an answer offset that does not match
+    the passage, or a repeated (passage, stripped question) pair. Answers such as "None" or
+    "null" are real extractive spans ("None of the children came back") and are kept. When
     `dropped` is a list, one record per removed row is appended to it.
     """
     cleaned, seen_ids, first_id = [], set(), {}
@@ -40,9 +36,6 @@ def normalize(rows, dropped=None, split=None):
             drop(row, "empty_answer")
             continue
         answer, start = answers["text"][0], answers["answer_start"][0]
-        if answer in NULL_ANSWERS:
-            drop(row, "null_answer")
-            continue
         if row["context"][start:start + len(answer)] != answer:
             drop(row, "bad_answer_offset")
             continue

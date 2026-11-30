@@ -18,27 +18,27 @@ class PipelineTests(unittest.TestCase):
         base["answers"]["answer_start"] = [0]
         self.assertEqual(normalize([base]), [])
 
-    def test_cleaning_drops_null_and_duplicates_and_logs_them(self):
+    def test_cleaning_drops_duplicates_and_logs_them(self):
         def row(id_, question, answer="apple", start=3):
             return dict(id=id_, title="T", context="An apple", question=question,
                         answers=dict(text=[answer], answer_start=[start]))
         rows = [row("a", "What fruit?"), row("b", "What fruit? "),  # whitespace-only duplicate
                 row("c", "What fruit?", "An", 0),                   # same question, other answer
-                row("d", "Which one?", "None", 0), row("e", "Which?", "null", 0),
-                row("f", "Valid?", "An", 0)]
+                row("d", "Valid?", "An", 0), row("e", "Bad offset?", "apple", 0)]
         dropped = []
         cleaned = normalize(rows, dropped, split="train")
-        self.assertEqual([r["id"] for r in cleaned], ["a", "f"])
+        self.assertEqual([r["id"] for r in cleaned], ["a", "d"])
         self.assertEqual(cleaned[0]["question"], "What fruit?")
         reasons = {d["id"]: d["reason"] for d in dropped}
-        self.assertEqual(reasons, dict(b="duplicate", c="duplicate", d="null_answer", e="null_answer"))
+        self.assertEqual(reasons, dict(b="duplicate", c="duplicate", e="bad_answer_offset"))
         self.assertEqual({d["duplicate_of"] for d in dropped if d["reason"] == "duplicate"}, {"a"})
         self.assertTrue(all(d["split"] == "train" for d in dropped))
 
-    def test_lowercase_none_is_a_real_answer(self):
-        r = dict(id="a", title="T", context="none came", question="How many?",
-                 answers=dict(text=["none"], answer_start=[0]))
-        self.assertEqual(len(normalize([r])), 1)
+    def test_none_and_null_answers_are_kept(self):
+        rows = [dict(id=i, title="T", context=f"{word} of them came back", question="How many?",
+                     answers=dict(text=[word], answer_start=[0]))
+                for i, word in enumerate(["None", "null", "none"])]
+        self.assertEqual([r["answer"] for r in normalize(rows)], ["None", "null", "none"])
 
     def test_duplicate_ids_raise(self):
         r = dict(id="a", title="T", context="An apple", question="What?",
