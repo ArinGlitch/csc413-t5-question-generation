@@ -1,1 +1,2 @@
 checkpoints/windows_4090/answer_agnostic/best/model.safetensors filter=lfs diff=lfs merge=lfs -text
+checkpoints/windows_4090/answer_aware/best/model.safetensors filter=lfs diff=lfs merge=lfs -text

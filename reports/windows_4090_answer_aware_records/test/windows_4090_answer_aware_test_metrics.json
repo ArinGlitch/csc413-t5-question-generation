@@ -1,0 +1,13 @@
+{
+  "count": 10535,
+  "bleu": 21.527383961438613,
+  "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+  "rougeL": 0.4738813872363365,
+  "meteor": 0.4801955808585223,
+  "meteor_tokenizer": "nltk.wordpunct_tokenize",
+  "scales": {
+    "bleu": "0-100",
+    "rougeL": "0-1",
+    "meteor": "0-1"
+  }
+}
