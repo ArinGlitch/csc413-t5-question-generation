@@ -1,0 +1,24 @@
+{
+  "cli": {
+    "run_dir": "checkpoints/windows_4090/answer_agnostic",
+    "input": "data/processed/test.jsonl",
+    "output": "outputs/windows_4090_mac_test.jsonl",
+    "batch_size": 8,
+    "num_beams": 4
+  },
+  "config": {
+    "model_name": "google-t5/t5-small",
+    "mode": "answer_agnostic",
+    "seed": 42,
+    "data_dir": "data/processed",
+    "output_dir": "checkpoints/windows_4090/answer_agnostic",
+    "max_source_length": 512,
+    "max_target_length": 64,
+    "learning_rate": 0.0003,
+    "batch_size": 8,
+    "gradient_accumulation_steps": 2,
+    "epochs": 3,
+    "weight_decay": 0.01
+  },
+  "device": "cuda"
+}
