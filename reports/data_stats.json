@@ -1,0 +1,299 @@
+{
+  "tokenizer": "google-t5/t5-small",
+  "max_source_length": 512,
+  "max_target_length": 64,
+  "split_sha256": {
+    "train": "88fa59a9b424548f4ead4e7b93d06491af645000d71533042bb5fe9f63ac6950",
+    "validation": "846c7f7f00f820e673ca6fa5bdc8f99333aaa66b60b92480346492e19bbd3f6e",
+    "test": "775fc9e3326cb50ce59e97503a1ad745f59a47aa124bed54d43cffbad056d56e"
+  },
+  "cleaning": {
+    "raw_examples": {
+      "train": 87599,
+      "validation": 10570
+    },
+    "dropped": {
+      "test": {
+        "duplicate": 35
+      },
+      "train": {
+        "duplicate": 175
+      }
+    }
+  },
+  "leakage": {
+    "passed": true,
+    "pairs": {
+      "train/validation": {
+        "shared_articles": 0,
+        "shared_passages": 0,
+        "shared_passage_questions": 0,
+        "shared_question_strings": 4
+      },
+      "train/test": {
+        "shared_articles": 0,
+        "shared_passages": 0,
+        "shared_passage_questions": 0,
+        "shared_question_strings": 6
+      },
+      "validation/test": {
+        "shared_articles": 0,
+        "shared_passages": 0,
+        "shared_passage_questions": 0,
+        "shared_question_strings": 0
+      }
+    }
+  },
+  "figures_from": "train",
+  "splits": {
+    "train": {
+      "examples": 79052,
+      "articles": 398,
+      "passages": 16999,
+      "context_words_per_passage": {
+        "mean": 116.68,
+        "median": 107,
+        "p95": 210,
+        "max": 653
+      },
+      "question_words": {
+        "mean": 10.05,
+        "median": 10,
+        "p95": 17,
+        "max": 40
+      },
+      "answer_words": {
+        "mean": 3.17,
+        "median": 2,
+        "p95": 10,
+        "max": 43
+      },
+      "answers_one_word_pct": 34.4,
+      "answers_at_most_three_words_pct": 75.0,
+      "questions_per_passage": {
+        "mean": 4.65,
+        "median": 5,
+        "p95": 8,
+        "max": 24
+      },
+      "question_type_pct": {
+        "what": 58.0,
+        "who": 10.8,
+        "how": 10.6,
+        "which": 6.8,
+        "when": 6.5,
+        "where": 4.2,
+        "other": 1.8,
+        "why": 1.4
+      },
+      "answer_position_pct": {
+        "first_third": 43.6,
+        "middle_third": 30.1,
+        "last_third": 26.3
+      },
+      "question_passage_word_overlap_pct": 64.5,
+      "tokens": {
+        "answer_agnostic": {
+          "source_tokens": {
+            "mean": 180.97,
+            "median": 167,
+            "p95": 322,
+            "max": 973
+          },
+          "over_limit": 232,
+          "over_limit_pct": 0.293,
+          "answer_span_truncated": 19,
+          "answer_span_truncated_pct": 0.024
+        },
+        "answer_aware": {
+          "source_tokens": {
+            "mean": 187.9,
+            "median": 174,
+            "p95": 329,
+            "max": 986
+          },
+          "over_limit": 276,
+          "over_limit_pct": 0.349,
+          "answer_span_truncated": 22,
+          "answer_span_truncated_pct": 0.028
+        },
+        "target": {
+          "target_tokens": {
+            "mean": 14.63,
+            "median": 14,
+            "p95": 23,
+            "max": 67
+          },
+          "over_limit": 1,
+          "over_limit_pct": 0.001
+        }
+      }
+    },
+    "validation": {
+      "examples": 8372,
+      "articles": 44,
+      "passages": 1892,
+      "context_words_per_passage": {
+        "mean": 116.27,
+        "median": 108,
+        "p95": 202,
+        "max": 413
+      },
+      "question_words": {
+        "mean": 10.17,
+        "median": 10,
+        "p95": 17,
+        "max": 34
+      },
+      "answer_words": {
+        "mean": 3.11,
+        "median": 2,
+        "p95": 10,
+        "max": 28
+      },
+      "answers_one_word_pct": 35.7,
+      "answers_at_most_three_words_pct": 75.0,
+      "questions_per_passage": {
+        "mean": 4.42,
+        "median": 5,
+        "p95": 5,
+        "max": 13
+      },
+      "question_type_pct": {
+        "what": 54.0,
+        "how": 12.1,
+        "who": 10.8,
+        "which": 8.7,
+        "when": 6.8,
+        "where": 4.3,
+        "other": 2.1,
+        "why": 1.2
+      },
+      "answer_position_pct": {
+        "first_third": 43.5,
+        "middle_third": 30.7,
+        "last_third": 25.8
+      },
+      "question_passage_word_overlap_pct": 65.5,
+      "tokens": {
+        "answer_agnostic": {
+          "source_tokens": {
+            "mean": 180.73,
+            "median": 166,
+            "p95": 312,
+            "max": 646
+          },
+          "over_limit": 10,
+          "over_limit_pct": 0.119,
+          "answer_span_truncated": 1,
+          "answer_span_truncated_pct": 0.012
+        },
+        "answer_aware": {
+          "source_tokens": {
+            "mean": 187.69,
+            "median": 174,
+            "p95": 320,
+            "max": 655
+          },
+          "over_limit": 10,
+          "over_limit_pct": 0.119,
+          "answer_span_truncated": 1,
+          "answer_span_truncated_pct": 0.012
+        },
+        "target": {
+          "target_tokens": {
+            "mean": 14.79,
+            "median": 14,
+            "p95": 24,
+            "max": 53
+          },
+          "over_limit": 0,
+          "over_limit_pct": 0.0
+        }
+      }
+    },
+    "test": {
+      "examples": 10535,
+      "articles": 48,
+      "passages": 2067,
+      "context_words_per_passage": {
+        "mean": 122.78,
+        "median": 111,
+        "p95": 213,
+        "max": 629
+      },
+      "question_words": {
+        "mean": 10.23,
+        "median": 10,
+        "p95": 17,
+        "max": 33
+      },
+      "answer_words": {
+        "mean": 3.01,
+        "median": 2,
+        "p95": 9,
+        "max": 29
+      },
+      "answers_one_word_pct": 32.5,
+      "answers_at_most_three_words_pct": 75.8,
+      "questions_per_passage": {
+        "mean": 5.1,
+        "median": 5,
+        "p95": 10,
+        "max": 27
+      },
+      "question_type_pct": {
+        "what": 57.0,
+        "how": 11.5,
+        "who": 11.2,
+        "when": 6.8,
+        "which": 6.6,
+        "where": 4.5,
+        "why": 1.5,
+        "other": 0.9
+      },
+      "answer_position_pct": {
+        "first_third": 44.2,
+        "middle_third": 30.3,
+        "last_third": 25.5
+      },
+      "question_passage_word_overlap_pct": 65.2,
+      "tokens": {
+        "answer_agnostic": {
+          "source_tokens": {
+            "mean": 184.9,
+            "median": 169,
+            "p95": 324,
+            "max": 871
+          },
+          "over_limit": 72,
+          "over_limit_pct": 0.683,
+          "answer_span_truncated": 12,
+          "answer_span_truncated_pct": 0.114
+        },
+        "answer_aware": {
+          "source_tokens": {
+            "mean": 191.56,
+            "median": 176,
+            "p95": 331,
+            "max": 887
+          },
+          "over_limit": 73,
+          "over_limit_pct": 0.693,
+          "answer_span_truncated": 13,
+          "answer_span_truncated_pct": 0.123
+        },
+        "target": {
+          "target_tokens": {
+            "mean": 14.72,
+            "median": 14,
+            "p95": 23,
+            "max": 46
+          },
+          "over_limit": 0,
+          "over_limit_pct": 0.0
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from qg.common import prompt, read_jsonl, write_jsonl, write_json
+from qg.common import encode_sources, read_jsonl, write_jsonl, write_json
 
 
 def main():
@@ -26,8 +26,8 @@ def main():
     rows, predictions = read_jsonl(args.input), []
     for offset in range(0, len(rows), args.batch_size):
         batch = rows[offset:offset+args.batch_size]
-        inputs = tokenizer([prompt(r, cfg["mode"]) for r in batch], return_tensors="pt", padding=True,
-                           truncation=True, max_length=cfg["max_source_length"]).to(device)
+        inputs = encode_sources(tokenizer, batch, cfg["mode"], cfg["max_source_length"],
+                                return_tensors="pt", padding=True).to(device)
         with torch.inference_mode():
             ids = model.generate(**inputs, max_new_tokens=cfg["max_target_length"],
                                  num_beams=args.num_beams, do_sample=False)
