@@ -1,9 +1,9 @@
 # Qualitative evaluation protocol
 
-Protocol version: 1.0
-Status: **draft until the rubric pilot is done.** After the pilot, record any rubric changes in
-the change log at the bottom, set the status to "frozen" and commit before scoring real outputs.
-Nothing in this file may change after real predictions have been viewed.
+Protocol version: 1.1
+Status: **frozen** on 2026-12-02, after the rubric pilot (section 7) and before any real model
+predictions were viewed. Nothing in this file may change from here on; any later problem is
+recorded as a deviation in the change log, not fixed by editing the rules.
 
 This protocol defines how the two models (answer-agnostic baseline and answer-aware) are
 compared by human judgment. It complements the reference-overlap metrics (BLEU, ROUGE-L,
@@ -58,6 +58,17 @@ the SQuAD reference question: it is one valid question, not the only one.
 | Answerability | Cannot be answered from the passage, contradicts it, or has no defensible answer | Partly answerable or ambiguous; several different answers are plausible | Has one clear, defensible answer in the passage |
 | Grammar | Not usable as a question because of broken or severely ungrammatical wording | Understandable, with minor grammar or fluency problems | Fluent, complete and grammatically acceptable |
 
+Decision rules (added after the pilot):
+
+- **Relevance, same topic but missing content.** Sharing the passage's topic is not enough:
+  if the information the question asks for is not in the passage, relevance is 0. Relevance 1
+  is for questions about content that *is* in the passage but that are vague or poorly focused.
+- **Answerability, several correct answers.** If the passage supports several different
+  correct answers (for example "Where are some weather stations near Cork?" when the passage
+  lists several), answerability is 1 and the question is tagged `ambiguous_or_underspecified`:
+  a study question should have one determinate answer. Whether the given target answer is one
+  of the correct answers is recorded separately in "targets answer".
+
 **Targets answer (yes/no), recorded for both A and B.** Would the given target answer be a
 correct answer to this question, according to the passage? This is recorded separately from
 answerability so that answerability means the same thing for both models. For the
@@ -79,14 +90,24 @@ acceptable.
 
 Any number of tags per question, separated by `;`. Leave empty for a question with no
 problems. `other` requires an explanation in `notes`. The list below is the controlled
-vocabulary enforced by the tooling.
+vocabulary enforced by the tooling. Tags are not mutually exclusive: apply every tag that
+fits.
+
+`unanswerable` and `unsupported_or_hallucinated` describe different things and are judged
+separately. `unanswerable` is about the **answer**: the passage does not contain it.
+`unsupported_or_hallucinated` is about the **question's own wording**: it introduces or
+presupposes a fact, entity or detail that the passage does not support. A question copied from
+another passage has both problems and gets both tags. A question built only from passage
+content whose answer is not given (for example "Why...?" when no reason is stated) gets
+`unanswerable` only. A question that misstates a passage detail but can still be answered gets
+`unsupported_or_hallucinated` only (plus `wrong_entity_or_relation` if it swaps entities).
 
 | Tag | Use when the question... |
 | --- | --- |
-| `unanswerable` | cannot be answered from the passage |
+| `unanswerable` | cannot be answered from the passage (its answer is not in the passage) |
 | `wrong_target_answer` | is answerable but its answer is not the given target answer |
-| `unsupported_or_hallucinated` | states or presupposes something the passage does not support |
-| `ambiguous_or_underspecified` | could refer to several things (for example an unresolved pronoun or missing time/place) |
+| `unsupported_or_hallucinated` | itself states or presupposes a fact, entity or detail the passage does not support |
+| `ambiguous_or_underspecified` | could refer to several things (for example an unresolved pronoun or missing time/place), or has several different correct answers in the passage |
 | `too_broad` | asks something so general that a short passage-based answer is impossible |
 | `duplicate_or_near_copy` | copies a passage sentence with minimal change, or is identical to the other question |
 | `fragment_or_ungrammatical` | is cut off or broken |
@@ -134,6 +155,11 @@ named `*.PILOT_DUMMY.*`, and carry `"dummy": true`; `prepare` refuses dummy rows
 `--pilot` is given and refuses `--pilot` on the test sample. Pilot results are never used in
 `results.csv`, the README, figures or the report.
 
+Pilot done on 2026-12-02 by Urja (8 items, 16 questions, blind key not opened until the sheet
+was complete). The completed sheet passed every `unblind` check with no contradiction
+warnings. The three points where the reviewer hesitated became the decision rules in sections
+3 and 5 (version 1.1); no second reviewer scored the pilot.
+
 ```bash
 python -m qg.evaluation.qualitative sample --input data/processed/validation.jsonl \
   --split validation --size 8 --seed 1 --output outputs/qualitative_pilot/sample_manifest.json
@@ -180,3 +206,4 @@ blind key stay in `outputs/` unless the team reviews them for inclusion.
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 2026-12-01 | Initial protocol and frozen 50-example test sample. |
+| 1.1 | 2026-12-02 | After the rubric pilot (8 validation items, one reviewer, blind key not opened): added decision rules for relevance of same-topic questions with missing content and for answerability of questions with several correct answers; clarified that `unanswerable` (answer) and `unsupported_or_hallucinated` (question wording) are judged separately and can co-occur; widened `ambiguous_or_underspecified` to cover several correct answers. All 8 pilot items already follow these rules, so none were rescored. Scale, criteria, tag list, sample and analysis plan are unchanged. Protocol frozen. |

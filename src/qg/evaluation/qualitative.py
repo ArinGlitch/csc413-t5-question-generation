@@ -24,7 +24,7 @@ from pathlib import Path
 from qg.common import MODES, read_jsonl, write_json, write_jsonl
 from qg.data.stats import question_type
 
-PROTOCOL_VERSION = "1.0"
+PROTOCOL_VERSION = "1.1"
 CRITERIA = ("relevance", "answerability", "grammar")
 SCORES = (0, 1, 2)
 LABELS = ("A", "B")
