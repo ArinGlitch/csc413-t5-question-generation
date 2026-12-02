@@ -52,8 +52,8 @@ passed, the three processed splits again matched the SHA-256 values in
 
 ## To do
 
-- [ ] Human rubric pilot on the validation pilot sheet; record any rubric changes in the
-      protocol change log, then mark the protocol frozen.
-- [ ] Optional: a second teammate scores the same pilot sheet independently.
+- [x] Human rubric pilot on the validation pilot sheet (2026-12-02, Urja); rubric
+      clarifications recorded as protocol version 1.1, protocol marked frozen.
+- [ ] Optional: a second teammate scores the same pilot sheet independently (not done).
 - [ ] Receive both final prediction files (see `handoff_requests.md`), then run the real
       evaluation as in protocol section 8.
