@@ -115,6 +115,10 @@ Metrics compare each generated question with that example's single reference que
 alternative valid questions may score poorly. Supplement overlap metrics with human
 judgments of relevance, answerability and grammar.
 
+Human evaluation follows [`reports/qualitative/protocol.md`](reports/qualitative/protocol.md):
+both models are scored blind (outputs shown as A/B) on 50 test examples frozen in advance in
+`reports/qualitative/sample_manifest.json`, using `python -m qg.evaluation.qualitative`.
+
 **Results pending.** Fill `reports/results.csv` from real outputs. Add one successful and
 one unsuccessful actual test example in `reports/qualitative_examples.md`, then summarize
 both here. Discuss whether answer conditioning helps and explain observed failures.
@@ -138,8 +142,9 @@ private student data, secrets, model checkpoints or entire downloaded datasets.
 Update planned responsibilities to reflect actual contributions before submission.
 
 `src/qg/data/` contains preprocessing; `src/qg/models/` training and generation;
-`src/qg/evaluation/` scoring and plotting; `configs/` run settings; `figures/` reviewed
-figures; `reports/` report outline, results table and qualitative review.
+`src/qg/evaluation/` scoring, plotting and the blinded qualitative review; `configs/` run
+settings; `figures/` reviewed figures; `reports/` report outline, results table and
+qualitative review (`reports/qualitative/`).
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
