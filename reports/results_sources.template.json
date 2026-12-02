@@ -1,0 +1,47 @@
+{
+  "_how_to_use": [
+    "Copy to reports/results_sources.json once the final runs are chosen, update every path to",
+    "the final run records, and run: python -m qg.evaluation.results",
+    "Paths below are the layout of PR #3 before its review fixes; check each one.",
+    "tuning: list every candidate run for both modes, including the final ones. The script",
+    "refuses to write anything unless each final run has its mode's lowest validation loss.",
+    "qualitative_summary: add after the blind scoring is summarized."
+  ],
+  "base_dir": ".",
+  "test_split": "data/processed/test.jsonl",
+  "runs": {
+    "answer_agnostic": {
+      "name": "windows_4090_answer_agnostic",
+      "run_config": "reports/windows_4090_answer_agnostic_records/training/run_config.json",
+      "provenance": "reports/windows_4090_answer_agnostic_records/training/provenance.json",
+      "log_history": "reports/windows_4090_answer_agnostic_records/training/log_history.json",
+      "validation_metrics": "reports/windows_4090_answer_agnostic_records/training/validation_metrics.json",
+      "test_metrics": "reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test_metrics.json",
+      "predictions": "reports/windows_4090_answer_agnostic_records/test/windows_4090_mac_test.jsonl"
+    },
+    "answer_aware": {
+      "name": "windows_4090_answer_aware",
+      "run_config": "reports/windows_4090_answer_aware_records/training/run_config.json",
+      "provenance": "reports/windows_4090_answer_aware_records/training/provenance.json",
+      "log_history": "reports/windows_4090_answer_aware_records/training/log_history.json",
+      "validation_metrics": "reports/windows_4090_answer_aware_records/training/validation_metrics.json",
+      "test_metrics": "reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test_metrics.json",
+      "predictions": "reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test.jsonl"
+    }
+  },
+  "tuning": [
+    {
+      "mode": "answer_agnostic",
+      "name": "lr 3e-4",
+      "run_config": "reports/windows_4090_answer_agnostic_records/training/run_config.json",
+      "validation_metrics": "reports/windows_4090_answer_agnostic_records/training/validation_metrics.json"
+    },
+    {
+      "mode": "answer_aware",
+      "name": "lr 3e-4",
+      "run_config": "reports/windows_4090_answer_aware_records/training/run_config.json",
+      "validation_metrics": "reports/windows_4090_answer_aware_records/training/validation_metrics.json"
+    }
+  ],
+  "qualitative_summary": null
+}

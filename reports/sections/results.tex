@@ -1,0 +1,86 @@
+% Results section SKELETON (rubric: Results 4 marks; Results + Discussion ~2-3 pages).
+% Structure, figure/table slots and the evidence for each paragraph are fixed here. Every
+% \todo{} is prose to be written by us from the generated tables; do not type numbers by hand.
+%
+% Generated inputs (rebuild with the commands below; never edit them by hand):
+%   tables/results.tex, tables/tuning.tex, tables/question_types.tex, tables/qualitative.tex
+%     <- python -m qg.evaluation.results            (sources: reports/results_sources.json)
+%   figures/loss_curves.pdf
+%     <- python -m qg.evaluation.report_figures --agnostic-log ... --aware-log ...
+%   Qualitative counts <- reports/qualitative/summary.json (qg.evaluation.qualitative summarize)
+% Needs booktabs, graphicx and xcolor (for \todo).
+\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Experimental setup}
+% Evidence (fixed now; check against the final run_config.json / .meta.json):
+%  - Baseline: the answer-agnostic model. It differs from the answer-aware model only by the
+%    missing answer in the input (same checkpoint, splits, limits, decoding), and it matches
+%    the intended use where an instructor does not pick answers.
+%  - Decoding: beam search with 4 beams, no sampling, at most 64 new tokens (generate.py).
+%  - Metrics, each against the single SQuAD reference question (evaluate.py):
+%    BLEU-4: corpus-level SacreBLEU, 13a tokenization, exponential smoothing, 0-100.
+%    ROUGE-L: mean per-example F1 with stemming (rouge-score 0.1.2), 0-1.
+%    METEOR: mean per-example NLTK METEOR with WordNet, word-punct tokenization, 0-1.
+%  - All 10,535 test examples; no test data used for any choice.
+\todo{Paragraph: baseline and why; decoding; the three metrics with their scales; one sentence
+that a valid question worded differently from the single reference scores low.}
+
+\subsection{Hyperparameter search and training}
+% Evidence: tables/tuning.tex (or, if no search was run, state that the settings were fixed
+% and why), run_config.json of the final runs, provenance.json (parameter count),
+% train_metrics.json (runtime), log_history.json via figures/loss_curves.pdf.
+% Facts to report: search space and budget per mode (must be equal), selection by lowest
+% validation loss, final settings, BF16/TF32 if the committed trainer uses them, hardware,
+% training time, total parameters (60,506,624 in the PR #3 runs: confirm from the final
+% provenance.json), selected epoch.
+% \input{tables/tuning}
+\todo{Search space, selection rule and outcome; final settings; hardware and runtime.}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/loss_curves.pdf}
+  \caption{Training and validation loss of the selected answer-agnostic (left) and
+    answer-aware (right) runs. Training loss is logged every 10 optimizer steps (light) and
+    shown with a centred moving average over 50 logged points, i.e.\ 500 steps (dark);
+    validation loss is measured at the end of each epoch (markers).
+    \todo{one sentence on what the curves show, from the final logs}}
+  \label{fig:loss}
+\end{figure}
+
+\todo{Describe the curves: final train vs validation loss, whether validation loss was still
+falling at the last epoch, any sign of overfitting. Source: tables/results.md epoch table.}
+
+\subsection{Quantitative results}
+% Evidence: tables/results.tex (Table~\ref{tab:results}), tables/question_types.tex.
+% \input{tables/results}
+% \input{tables/question_types}
+\todo{Compare the two models on each metric, naming the metric and scale each time. Do not
+write ``significantly'' (no significance test on the automatic metrics).}
+\todo{Question types of generated vs reference questions (Table~\ref{tab:question-types}),
+including the distinct-question count for the answer-agnostic model.}
+
+\subsection{Human evaluation}
+% Method facts (fixed in reports/qualitative/protocol.md, version 1.0; sample in
+% reports/qualitative/sample_manifest.json):
+%  - 50 test examples, seed 42, one example per passage, from 29 of the 48 test articles,
+%    drawn before any model output existed; no example replaced or dropped.
+%  - Both models' questions for each example shown as A/B in random order (blind); each
+%    scored 0-2 for relevance, answerability and grammar, plus whether it targets the given
+%    answer, a pairwise preference and failure tags from a fixed list.
+%  - Reviewer(s): \todo{who; if a second reviewer, kappa from summary.json "agreement"}.
+%  - Report counts (ordinal scale), then the sign test on decisive preferences
+%    (summary.json "sign_test_two_sided_p"); with 50 examples it has limited power.
+% \input{tables/qualitative}
+\todo{Method in 3-4 sentences, then the counts from Table~\ref{tab:qualitative}, the
+preference result, and the most frequent failure tags per model (summary.json
+"failure_tag_counts").}
+
+\subsection{Examples}
+% One successful and one unsuccessful example, chosen from the 50 scored examples, with
+% example ID, passage excerpt, target answer, reference and both generated questions, and the
+% recorded scores/tags that justify the label. Say they are illustrations, not representative.
+\todo{Success example (from the scored sample).}
+\todo{Failure example (from the scored sample).}

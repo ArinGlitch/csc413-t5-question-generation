@@ -119,6 +119,10 @@ Human evaluation follows [`reports/qualitative/protocol.md`](reports/qualitative
 both models are scored blind (outputs shown as A/B) on 50 test examples frozen in advance in
 `reports/qualitative/sample_manifest.json`, using `python -m qg.evaluation.qualitative`.
 
+Result tables and `reports/results.csv` are generated from the run records with
+`python -m qg.evaluation.results` (see `reports/README.md`); the report's loss figure comes
+from `python -m qg.evaluation.report_figures`.
+
 **Results pending.** Fill `reports/results.csv` from real outputs. Add one successful and
 one unsuccessful actual test example in `reports/qualitative_examples.md`, then summarize
 both here. Discuss whether answer conditioning helps and explain observed failures.

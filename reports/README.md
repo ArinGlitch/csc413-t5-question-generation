@@ -30,3 +30,17 @@ Do not describe planned runs as completed experiments. Copy real parameter count
 - `sections/data.tex`: Data section; numbers come from `data_stats.json`.
 - `sections/abstract.tex`: Abstract; the data facts are final, and the result sentences are
   marked `\todo{}` until real results exist.
+- `sections/results.tex`, `discussion.tex`, `limitations.tex`, `ethics.tex`, `conclusion.tex`:
+  skeletons with headings, figure/table slots and the evidence for each point; the prose is
+  marked `\todo{}`.
+
+## Generated tables
+
+`python -m qg.evaluation.results` reads the files listed in `results_sources.json` (start from
+`results_sources.template.json`) and writes `results.csv` and `tables/` (results, tuning,
+question types and human-evaluation tables, in LaTeX and Markdown, plus `tables/sources.json`
+with the SHA-256 of every input). Rerun it instead of editing the tables by hand.
+
+See [`submission_checklist.md`](submission_checklist.md) for the course README requirements,
+the section status, the runbook once the final runs are chosen, and where each kind of claim
+must come from.
