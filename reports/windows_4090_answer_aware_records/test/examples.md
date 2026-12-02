@@ -1,6 +1,6 @@
-# Windows answer-aware examples
+# Preliminary Windows answer-aware examples
 
-Both examples were joined to the test passages by ID.
+These two examples were selected by hand from the original test predictions and joined to their passages by ID. One illustrates a grounded question and one illustrates a factual failure. They are exploratory examples outside the frozen 50-item blinded sample.
 
 ## Grounded question
 

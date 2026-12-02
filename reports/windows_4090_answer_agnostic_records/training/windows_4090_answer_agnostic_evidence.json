@@ -1,0 +1,156 @@
+{
+  "platform": "Windows",
+  "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU",
+  "run_config": {
+    "model_name": "google-t5/t5-small",
+    "mode": "answer_agnostic",
+    "seed": 42,
+    "data_dir": "data/processed",
+    "output_dir": "checkpoints/windows_4090/answer_agnostic",
+    "max_source_length": 512,
+    "max_target_length": 64,
+    "learning_rate": 0.0003,
+    "batch_size": 8,
+    "gradient_accumulation_steps": 2,
+    "epochs": 3,
+    "weight_decay": 0.01
+  },
+  "training_arguments": {
+    "bf16": true,
+    "fp16": false,
+    "tf32": true,
+    "dataloader_pin_memory": true,
+    "group_by_length": true,
+    "optim": "adamw_torch_fused",
+    "lr_scheduler_type": "linear",
+    "max_grad_norm": 1.0,
+    "logging_steps": 10,
+    "per_device_train_batch_size": 8,
+    "per_device_eval_batch_size": 8,
+    "gradient_accumulation_steps": 2,
+    "seed": 42
+  },
+  "training_provenance": {
+    "cli": {
+      "config": "configs/answer_agnostic_windows.json",
+      "max_train_samples": null,
+      "max_eval_samples": null,
+      "max_steps": -1
+    },
+    "examples": {
+      "train": 79052,
+      "validation": 8372
+    },
+    "sha256": {
+      "train": "60f2072860edf6474910269aa589a6b0cfa7ff560cf0286893988db9c897a25d",
+      "validation": "4afec0f99651b9a843501e7012b662261f9fe62042534c4f85a20a57338961c2"
+    },
+    "versions": {
+      "torch": "2.14.1+cu126",
+      "transformers": "4.57.6",
+      "datasets": "3.6.0",
+      "accelerate": "1.16.0"
+    },
+    "parameters": 60506624,
+    "trainable_parameters": 60506624
+  },
+  "training_metrics": {
+    "train_runtime": 2249.8345,
+    "train_samples_per_second": 105.41,
+    "train_steps_per_second": 6.588,
+    "total_flos": 1.1459672645173248e+16,
+    "train_loss": 1.9484540170112266,
+    "epoch": 3.0
+  },
+  "best_checkpoint": {
+    "step": 14823,
+    "eval_loss": 1.8007497787475586
+  },
+  "epoch_validation_losses": [
+    {
+      "epoch": 1.0,
+      "step": 4941,
+      "eval_loss": 1.8439024686813354
+    },
+    {
+      "epoch": 2.0,
+      "step": 9882,
+      "eval_loss": 1.8162908554077148
+    },
+    {
+      "epoch": 3.0,
+      "step": 14823,
+      "eval_loss": 1.8007497787475586
+    }
+  ],
+  "final_validation_metrics": {
+    "eval_loss": 1.8016228675842285,
+    "eval_runtime": 34.8161,
+    "eval_samples_per_second": 240.463,
+    "eval_steps_per_second": 30.072,
+    "epoch": 3.0
+  },
+  "generation": {
+    "cli": {
+      "run_dir": "checkpoints/windows_4090/answer_agnostic",
+      "input": "data/processed/test.jsonl",
+      "output": "outputs/windows_4090_answer_agnostic_test.jsonl",
+      "batch_size": 8,
+      "num_beams": 4
+    },
+    "config": {
+      "model_name": "google-t5/t5-small",
+      "mode": "answer_agnostic",
+      "seed": 42,
+      "data_dir": "data/processed",
+      "output_dir": "checkpoints/windows_4090/answer_agnostic",
+      "max_source_length": 512,
+      "max_target_length": 64,
+      "learning_rate": 0.0003,
+      "batch_size": 8,
+      "gradient_accumulation_steps": 2,
+      "epochs": 3,
+      "weight_decay": 0.01
+    },
+    "device": "cuda",
+    "original_cli_output": "outputs/windows_4090_mac_test.jsonl"
+  },
+  "test_metrics": {
+    "count": 10535,
+    "bleu": 7.602609562462373,
+    "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+    "rougeL": 0.26034040499572325,
+    "meteor": 0.260781183927872,
+    "meteor_tokenizer": "nltk.wordpunct_tokenize",
+    "scales": {
+      "bleu": "0-100",
+      "rougeL": "0-1",
+      "meteor": "0-1"
+    }
+  },
+  "test_provenance": {
+    "test_sha256": "f193dda1bea0afeef32144ad53104a2c3b9a8870c6a0832e2081a07d7a24f5c0",
+    "predictions_sha256": "0a3fdcf9ab2849524105f2c9d8b82b8f1a7471d98a199c58776467d5170e0bf7",
+    "versions": {
+      "sacrebleu": "2.6.0",
+      "rouge-score": "0.1.2",
+      "nltk": "3.10.4"
+    },
+    "wordnet_version": "3.0",
+    "archived_predictions": "reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test.jsonl"
+  },
+  "split_sha256_by_line_ending": {
+    "train": {
+      "lf": "88fa59a9b424548f4ead4e7b93d06491af645000d71533042bb5fe9f63ac6950",
+      "crlf": "60f2072860edf6474910269aa589a6b0cfa7ff560cf0286893988db9c897a25d"
+    },
+    "validation": {
+      "lf": "846c7f7f00f820e673ca6fa5bdc8f99333aaa66b60b92480346492e19bbd3f6e",
+      "crlf": "4afec0f99651b9a843501e7012b662261f9fe62042534c4f85a20a57338961c2"
+    },
+    "test": {
+      "lf": "775fc9e3326cb50ce59e97503a1ad745f59a47aa124bed54d43cffbad056d56e",
+      "crlf": "f193dda1bea0afeef32144ad53104a2c3b9a8870c6a0832e2081a07d7a24f5c0"
+    }
+  }
+}
