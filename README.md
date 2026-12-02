@@ -39,17 +39,29 @@ are tracked as evaluation evidence. The optional trained weights are release ass
 
 ### Windows reproduction and optional inference weights
 
-On a CUDA-capable Windows machine, run these commands in the project environment:
+To retrain both models on a CUDA-capable Windows machine, first install the project
+dependencies and run `python -m qg.data.preprocess`. Then run this in PowerShell
+from the repository root with the project environment active:
 
 ```powershell
-python -m qg.models.train --config configs/answer_agnostic_windows.json
-python -m qg.models.train --config configs/answer_aware_windows.json
+$runStamp = Get-Date -Format 'yyyyMMdd-HHmmssfff'
+New-Item -ItemType Directory -Path outputs -Force | Out-Null
+
+foreach ($mode in 'answer_agnostic', 'answer_aware') {
+    $config = Get-Content -Raw -LiteralPath "configs/${mode}_windows.json" | ConvertFrom-Json
+    $config.output_dir = "checkpoints/windows_4090/reproductions/$runStamp/$mode"
+    $runConfig = Join-Path $PWD.Path "outputs/reproduce_${mode}_$runStamp.json"
+    [System.IO.File]::WriteAllText($runConfig, ($config | ConvertTo-Json -Depth 10))
+    python -m qg.models.train --config $runConfig
+    if ($LASTEXITCODE -ne 0) { throw "Training failed for $mode." }
+}
 ```
 
-These configs reproduce the recorded training options. Use a copy with a fresh
-`output_dir` if its named checkpoint folder already exists. The standard configs above
-use portable defaults for Mac and CPU runs. The Windows run records include the exact
-config and a dependency freeze captured from the same Windows virtual environment after training.
+This copies the recorded training settings into new config files and saves each run
+under `checkpoints/windows_4090/reproductions/`. The published checkpoint folders
+are separate. The standard configs above use portable defaults for Mac and CPU runs.
+The Windows run records include the exact config and a dependency freeze captured
+from the same Windows virtual environment after training.
 
 To generate with the published Windows checkpoints on Mac or another machine, download
 the two optional assets from the [Windows T5-small checkpoints release](https://github.com/ArinGlitch/csc413-t5-question-generation/releases/tag/windows-t5-checkpoints-v1)
