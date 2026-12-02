@@ -147,9 +147,14 @@ keeps the baseline. This design selects a checkpoint within the three-epoch budg
 
 In the Windows project environment, queue the four additional runs with
 `python -u scripts/run_windows_lr_search.py`. The script records its validation losses
-and selections in `checkpoints/windows_4090/tuning/validation_search.json`. The table
-below records the original baselines while the search is pending. If a new learning
-rate wins, its selected checkpoint is evaluated on the shared test split after selection.
+and selections in `checkpoints/windows_4090/tuning/validation_search.json`. The completed
+search selected **3e-4 at epoch 3 for both modes**. The original models and their test
+results are the final selections. The [search records](reports/windows_4090_learning_rate_search/README.md) include configs, environments, losses, report plots, and the interrupted attempt.
+
+| Mode | 1e-4 | 3e-4 | 5e-4 |
+| --- | ---: | ---: | ---: |
+| Answer-agnostic | 1.816060 | **1.800750** | 1.811221 |
+| Answer-aware | 1.552728 | **1.530825** | 1.535676 |
 
 | Windows baseline | Selected epoch | Validation loss | Run record | Report figure |
 | --- | ---: | ---: | --- | --- |
@@ -172,7 +177,7 @@ Metrics compare each generated question with that example's single reference que
 alternative valid questions may score poorly. Supplement overlap metrics with human
 judgments of relevance, answerability and grammar.
 
-| Original Windows baseline | BLEU-4 (0–100) | ROUGE-L F1 (0–1) | METEOR (0–1) |
+| Selected Windows model | BLEU-4 (0–100) | ROUGE-L F1 (0–1) | METEOR (0–1) |
 | --- | ---: | ---: | ---: |
 | Answer-agnostic | 7.6026 | 0.260340 | 0.260781 |
 | Answer-aware | 21.5274 | 0.473881 | 0.480196 |

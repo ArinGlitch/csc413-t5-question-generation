@@ -1,0 +1,84 @@
+{
+  "answer_agnostic": {
+    "runs": [
+      {
+        "learning_rate": 0.0003,
+        "output_dir": "checkpoints/windows_4090/answer_agnostic",
+        "status": "baseline",
+        "validation_loss_by_epoch": {
+          "1.0": 1.8439024686813354,
+          "2.0": 1.8162908554077148,
+          "3.0": 1.8007497787475586
+        },
+        "best_epoch": 3.0,
+        "best_validation_loss": 1.8007497787475586
+      },
+      {
+        "learning_rate": 0.0001,
+        "output_dir": "checkpoints/windows_4090/tuning/answer_agnostic_lr_1e-4_attempt2",
+        "status": "trial",
+        "validation_loss_by_epoch": {
+          "1.0": 1.8548389673233032,
+          "2.0": 1.827689290046692,
+          "3.0": 1.8160598278045654
+        },
+        "best_epoch": 3.0,
+        "best_validation_loss": 1.8160598278045654
+      },
+      {
+        "learning_rate": 0.0005,
+        "output_dir": "checkpoints/windows_4090/tuning/answer_agnostic_lr_5e-4",
+        "status": "trial",
+        "validation_loss_by_epoch": {
+          "1.0": 1.8635295629501343,
+          "2.0": 1.8210229873657227,
+          "3.0": 1.8112211227416992
+        },
+        "best_epoch": 3.0,
+        "best_validation_loss": 1.8112211227416992
+      }
+    ],
+    "selected_learning_rate": 0.0003
+  },
+  "answer_aware": {
+    "runs": [
+      {
+        "learning_rate": 0.0003,
+        "output_dir": "checkpoints/windows_4090/answer_aware",
+        "status": "baseline",
+        "validation_loss_by_epoch": {
+          "1.0": 1.5692378282546997,
+          "2.0": 1.5403814315795898,
+          "3.0": 1.5308246612548828
+        },
+        "best_epoch": 3.0,
+        "best_validation_loss": 1.5308246612548828
+      },
+      {
+        "learning_rate": 0.0001,
+        "output_dir": "checkpoints/windows_4090/tuning/answer_aware_lr_1e-4",
+        "status": "trial",
+        "validation_loss_by_epoch": {
+          "1.0": 1.5925776958465576,
+          "2.0": 1.5605522394180298,
+          "3.0": 1.5527275800704956
+        },
+        "best_epoch": 3.0,
+        "best_validation_loss": 1.5527275800704956
+      },
+      {
+        "learning_rate": 0.0005,
+        "output_dir": "checkpoints/windows_4090/tuning/answer_aware_lr_5e-4",
+        "status": "trial",
+        "validation_loss_by_epoch": {
+          "1.0": 1.5850952863693237,
+          "2.0": 1.545412302017212,
+          "3.0": 1.5356764793395996
+        },
+        "best_epoch": 3.0,
+        "best_validation_loss": 1.5356764793395996
+      }
+    ],
+    "selected_learning_rate": 0.0003
+  }
+}

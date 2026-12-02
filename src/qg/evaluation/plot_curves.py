@@ -6,6 +6,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--run-dir", required=True)
     p.add_argument("--output", required=True)
+    p.add_argument("--title")
     args = p.parse_args()
     import matplotlib.pyplot as plt
 
@@ -25,6 +26,8 @@ def main():
             mode = json.loads(config_file.read_text(encoding="utf-8")).get("mode")
             if mode:
                 ax.set_title(f"T5-small {mode.replace('_', '-')} loss")
+        if args.title:
+            ax.set_title(args.title)
         if training:
             ax.plot([row["epoch"] for row in training], [row["loss"] for row in training],
                     color="#256196", linewidth=0.8, alpha=0.8, label="Training")
