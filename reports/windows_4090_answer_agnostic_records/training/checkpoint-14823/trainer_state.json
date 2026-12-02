@@ -1,0 +1,32 @@
+{
+  "best_global_step": 14823,
+  "best_metric": 1.8007497787475586,
+  "best_model_checkpoint": "checkpoints\\windows_4090\\answer_agnostic\\checkpoint-14823",
+  "epoch": 3.0,
+  "eval_steps": 500,
+  "global_step": 14823,
+  "is_hyper_param_search": false,
+  "is_local_process_zero": true,
+  "is_world_process_zero": true,
+  "logging_steps": 10,
+  "max_steps": 14823,
+  "num_input_tokens_seen": 0,
+  "num_train_epochs": 3,
+  "save_steps": 500,
+  "stateful_callbacks": {
+    "TrainerControl": {
+      "args": {
+        "should_epoch_stop": false,
+        "should_evaluate": false,
+        "should_log": false,
+        "should_save": true,
+        "should_training_stop": true
+      },
+      "attributes": {}
+    }
+  },
+  "total_flos": 1.1459672645173248e+16,
+  "train_batch_size": 8,
+  "trial_name": null,
+  "trial_params": null
+}

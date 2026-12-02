@@ -1,0 +1,53 @@
+{
+  "training_command": ".\\.venv\\Scripts\\python.exe -u -m qg.models.train --config configs\\tuning\\answer_agnostic_windows_lr_5e-4.json",
+  "queued_by": "scripts/run_windows_lr_search.py",
+  "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU",
+  "platform": "Windows",
+  "git": {
+    "commit": "01cf3c2f64a333003021b0298dcfa47a662fc158",
+    "dirty": false
+  },
+  "effective_training_arguments": {
+    "bf16": true,
+    "fp16": false,
+    "tf32": true,
+    "dataloader_pin_memory": true,
+    "group_by_length": true,
+    "optim": "adamw_torch_fused",
+    "lr_scheduler_type": "linear",
+    "max_grad_norm": 1.0,
+    "logging_steps": 10,
+    "per_device_train_batch_size": 8,
+    "per_device_eval_batch_size": 8,
+    "gradient_accumulation_steps": 2,
+    "seed": 42,
+    "learning_rate": 0.0005,
+    "num_train_epochs": 3
+  },
+  "split_sha256_by_line_ending": {
+    "train": {
+      "lf": "88fa59a9b424548f4ead4e7b93d06491af645000d71533042bb5fe9f63ac6950",
+      "crlf": "60f2072860edf6474910269aa589a6b0cfa7ff560cf0286893988db9c897a25d"
+    },
+    "validation": {
+      "lf": "846c7f7f00f820e673ca6fa5bdc8f99333aaa66b60b92480346492e19bbd3f6e",
+      "crlf": "4afec0f99651b9a843501e7012b662261f9fe62042534c4f85a20a57338961c2"
+    },
+    "test": {
+      "lf": "775fc9e3326cb50ce59e97503a1ad745f59a47aa124bed54d43cffbad056d56e",
+      "crlf": "f193dda1bea0afeef32144ad53104a2c3b9a8870c6a0832e2081a07d7a24f5c0"
+    }
+  },
+  "validation_loss_by_epoch": {
+    "1.0": 1.8635295629501343,
+    "2.0": 1.8210229873657227,
+    "3.0": 1.8112211227416992
+  },
+  "selected_checkpoint": {
+    "step": 14823,
+    "path": "checkpoints/windows_4090/tuning/answer_agnostic_lr_5e-4/checkpoint-14823",
+    "eval_loss": 1.8112211227416992
+  },
+  "post_reload_validation_loss": 1.8121044635772705,
+  "train_runtime_seconds": 1916.0583
+}

@@ -1,8 +1,11 @@
 # Team workflow
 
 Use one branch per change, open a pull request, and ask a teammate to review before merging.
-Keep downloaded data, checkpoints, credentials, and raw predictions out of Git. Commit
-small result summaries, figures, and selected qualitative examples only after review.
+Keep downloaded data, model weights, local checkpoints, and credentials out of Git.
+Publish optional weights as GitHub Release assets. Small inference configs and
+tokenizers may be tracked alongside run records. Keep ordinary generated outputs local.
+Commit the reviewed test predictions under `reports/` as evaluation evidence, along
+with result summaries, figures, and selected qualitative examples.
 
 Run `PYTHONPATH=src python -m unittest discover -s tests -v` before submitting a change.
 For each real experiment, save the config, dependency lock (`pip freeze`), split manifest,

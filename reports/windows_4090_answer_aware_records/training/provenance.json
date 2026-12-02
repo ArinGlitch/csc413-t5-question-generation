@@ -1,0 +1,24 @@
+{
+  "cli": {
+    "config": "configs/answer_aware_windows.json",
+    "max_train_samples": null,
+    "max_eval_samples": null,
+    "max_steps": -1
+  },
+  "examples": {
+    "train": 79052,
+    "validation": 8372
+  },
+  "sha256": {
+    "train": "60f2072860edf6474910269aa589a6b0cfa7ff560cf0286893988db9c897a25d",
+    "validation": "4afec0f99651b9a843501e7012b662261f9fe62042534c4f85a20a57338961c2"
+  },
+  "versions": {
+    "torch": "2.14.1+cu126",
+    "transformers": "4.57.6",
+    "datasets": "3.6.0",
+    "accelerate": "1.16.0"
+  },
+  "parameters": 60506624,
+  "trainable_parameters": 60506624
+}
