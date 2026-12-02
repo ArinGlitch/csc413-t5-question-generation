@@ -1,0 +1,26 @@
+diff --git a/src/qg/models/train.py b/src/qg/models/train.py
+index ec15c96b56c1eebcc6163f8d8185acb267b76af2..c5dbaccaa771717a207c322c9f39f36cdb83cc56 100644
+--- a/src/qg/models/train.py
++++ b/src/qg/models/train.py
+@@ -1,4 +1,4 @@
+-"""Fine-tune an independent T5 checkpoint for one input mode."""
++﻿"""Fine-tune an independent T5 checkpoint for one input mode."""
+ import argparse
+ import hashlib
+ import importlib.metadata
+@@ -46,7 +46,8 @@ def main():
+         eval_strategy="epoch", save_strategy="epoch", save_total_limit=2,
+         load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False,
+         logging_steps=10, report_to="none", seed=cfg["seed"], data_seed=cfg["seed"],
+-        dataloader_pin_memory=False, fp16=False, bf16=False)
++        dataloader_pin_memory=True, fp16=False, bf16=True, tf32=True,
++        group_by_length=True, optim="adamw_torch_fused")
+     trainer = Seq2SeqTrainer(model=model, args=training_args,
+         train_dataset=encoded["train"], eval_dataset=encoded["validation"],
+         processing_class=tokenizer, data_collator=DataCollatorForSeq2Seq(tokenizer, model=model))
+@@ -66,3 +67,5 @@ def main():
+ 
+ if __name__ == "__main__":
+     main()
++
++

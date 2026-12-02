@@ -1,0 +1,6 @@
+{
+  "status": "interrupted",
+  "reason": "Stopped when the operator took over the queue in their PowerShell terminal.",
+  "completed_epoch_validation": false,
+  "replacement": "trials/answer_agnostic_lr_1e-4"
+}

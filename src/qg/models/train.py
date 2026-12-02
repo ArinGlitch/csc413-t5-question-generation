@@ -3,8 +3,23 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import subprocess
 from pathlib import Path
 from qg.common import encode_sources, write_json
+
+
+def git_provenance():
+    try:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+        status = subprocess.check_output(
+            ["git", "--no-optional-locks", "status", "--porcelain"], text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return {"commit": None, "dirty": None}
+    return {"commit": commit, "dirty": bool(status)}
 
 
 def main():
@@ -17,11 +32,12 @@ def main():
     from datasets import load_dataset
     from transformers import (AutoTokenizer, AutoModelForSeq2SeqLM, DataCollatorForSeq2Seq,
                               Seq2SeqTrainer, Seq2SeqTrainingArguments, set_seed)
-    cfg = json.loads(Path(args.config).read_text())
+    cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
     set_seed(cfg["seed"])
     out = Path(cfg["output_dir"])
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"Refusing to overwrite an existing run: {out}. Choose a new output_dir.")
+    source = git_provenance()
     tokenizer = AutoTokenizer.from_pretrained(cfg["model_name"])
     model = AutoModelForSeq2SeqLM.from_pretrained(cfg["model_name"])
     paths = {s: str(Path(cfg["data_dir"]) / f"{s}.jsonl") for s in ("train", "validation")}
@@ -46,12 +62,15 @@ def main():
         eval_strategy="epoch", save_strategy="epoch", save_total_limit=2,
         load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False,
         logging_steps=10, report_to="none", seed=cfg["seed"], data_seed=cfg["seed"],
-        dataloader_pin_memory=False, fp16=False, bf16=False)
+        dataloader_pin_memory=cfg.get("dataloader_pin_memory", False),
+        fp16=False, bf16=cfg.get("bf16", False), tf32=cfg.get("tf32", False),
+        group_by_length=cfg.get("group_by_length", False),
+        optim=cfg.get("optim", "adamw_torch"))
     trainer = Seq2SeqTrainer(model=model, args=training_args,
         train_dataset=encoded["train"], eval_dataset=encoded["validation"],
         processing_class=tokenizer, data_collator=DataCollatorForSeq2Seq(tokenizer, model=model))
     write_json(out / "run_config.json", cfg)
-    write_json(out / "provenance.json", dict(cli=vars(args),
+    write_json(out / "provenance.json", dict(cli=vars(args), git=source,
         examples={k: len(v) for k,v in data.items()},
         sha256={k: hashlib.sha256(Path(v).read_bytes()).hexdigest() for k,v in paths.items()},
         versions={k: importlib.metadata.version(k) for k in ("torch", "transformers", "datasets", "accelerate")},

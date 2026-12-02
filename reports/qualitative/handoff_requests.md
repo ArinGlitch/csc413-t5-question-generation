@@ -1,8 +1,11 @@
 # Handoff requests for the qualitative evaluation
 
 The qualitative workflow (see `protocol.md`) is ready and the 50-example test sample is
-frozen. It needs the following from the training and metrics work. Please reply in the PR or
-on Discord with an expected date.
+frozen. The Windows prediction files, generation metadata, run records, and test metrics
+are now archived under `reports/windows_4090_answer_agnostic_records/` and
+`reports/windows_4090_answer_aware_records/`. Use the scoring command in the
+[project README](../../README.md#evaluation-and-results) with those predictions.
+The original handoff requirements are recorded below.
 
 ## From Aaryan (training)
 
