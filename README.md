@@ -200,6 +200,22 @@ metrics when given the dataset answer. The [results CSV](reports/results.csv) re
 the measured scores. The run records' hand-picked examples are preliminary. The
 report's qualitative examples come from the separate blinded evaluation.
 
+Human evaluation follows the [blinded protocol](reports/qualitative/protocol.md).
+Both models are scored as A/B on the same
+[50 frozen test examples](reports/qualitative/sample_manifest.json).
+After preparing the test split, create the scoring sheet from the archived Windows
+predictions used for the results above:
+
+```bash
+python -m qg.evaluation.qualitative prepare \
+  --agnostic reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test.jsonl \
+  --aware reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test.jsonl
+```
+
+Score the sheet before opening the separate blind key. Follow the protocol for
+unblinding and summarizing. Keep the hand-picked run examples separate from the
+examples drawn from the scored sample.
+
 ## Ethics and limitations
 
 Generated questions may be misleading, unanswerable or factually wrong; a teacher should
@@ -221,8 +237,9 @@ under `reports/`.
 Update planned responsibilities to reflect actual contributions before submission.
 
 `src/qg/data/` contains preprocessing; `src/qg/models/` training and generation;
-`src/qg/evaluation/` scoring and plotting; `configs/` run settings; `figures/` reviewed
-figures; `reports/` report outline, results table and qualitative review.
+`src/qg/evaluation/` scoring, plotting and the blinded qualitative review; `configs/` run
+settings; `figures/` reviewed figures; `reports/` report outline, results table and
+qualitative review (`reports/qualitative/`).
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
