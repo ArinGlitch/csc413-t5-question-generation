@@ -1,0 +1,211 @@
+{
+  "count": 10535,
+  "passages": 2067,
+  "articles": 48,
+  "modes": {
+    "answer_agnostic": {
+      "corpus_bleu": 7.602609562462373,
+      "mean_rougeL": 0.26034040499572814,
+      "mean_meteor": 0.26078118392787303,
+      "multi_reference": {
+        "corpus_bleu": 27.375860361196953,
+        "mean_rougeL": 0.5039673703694691,
+        "mean_meteor": 0.521894052559676
+      },
+      "exact_match_pct": 0.8,
+      "rougeL_zero_pct": 8.01,
+      "rougeL_ge_0_5_pct": 11.59,
+      "rougeL_quartiles": [
+        0.125,
+        0.2222222222222222,
+        0.34782608695652173
+      ],
+      "distinct_questions_per_passage": 1.0,
+      "questions_per_passage": 5.096758587324625,
+      "passages_with_one_distinct_question_pct": 100.0,
+      "distinct_questions_total": 2064,
+      "mean_words": 11.194399620313241,
+      "question_type_pct": {
+        "what": 56.4,
+        "how": 14.92,
+        "who": 14.86,
+        "when": 11.19,
+        "where": 2.18,
+        "which": 0.25,
+        "other": 0.12,
+        "why": 0.07
+      },
+      "question_type_match_pct": 47.49,
+      "word_copy_rate_pct": 80.24,
+      "mean_longest_copied_span_words": 6.1838633127669675,
+      "longest_copied_span_ge_5_pct": 59.7,
+      "answer_in_question_pct": 8.72,
+      "by_reference_type": {
+        "what": {
+          "n": 6004,
+          "mean_rougeL": 0.2559816637950089,
+          "mean_meteor": 0.25174544147409916
+        },
+        "how": {
+          "n": 1216,
+          "mean_rougeL": 0.2948169836492687,
+          "mean_meteor": 0.297641556421166
+        },
+        "who": {
+          "n": 1181,
+          "mean_rougeL": 0.2759416469872726,
+          "mean_meteor": 0.27605227766418766
+        },
+        "when": {
+          "n": 712,
+          "mean_rougeL": 0.3219326597201769,
+          "mean_meteor": 0.34227895899453475
+        },
+        "which": {
+          "n": 699,
+          "mean_rougeL": 0.1962429105722773,
+          "mean_meteor": 0.20102965108109094
+        },
+        "where": {
+          "n": 474,
+          "mean_rougeL": 0.22722628067433417,
+          "mean_meteor": 0.24467622202848047
+        },
+        "why": {
+          "n": 155,
+          "mean_rougeL": 0.19890291520935133,
+          "mean_meteor": 0.20928674031688937
+        },
+        "other": {
+          "n": 94,
+          "mean_rougeL": 0.17513471156820273,
+          "mean_meteor": 0.16236117701807168
+        }
+      }
+    },
+    "answer_aware": {
+      "corpus_bleu": 21.527383961438613,
+      "mean_rougeL": 0.47388138723633944,
+      "mean_meteor": 0.48019558085852165,
+      "multi_reference": {
+        "corpus_bleu": 29.32567045092433,
+        "mean_rougeL": 0.5337623414494789,
+        "mean_meteor": 0.5480137739877373
+      },
+      "exact_match_pct": 3.45,
+      "rougeL_zero_pct": 1.06,
+      "rougeL_ge_0_5_pct": 44.57,
+      "rougeL_quartiles": [
+        0.28571428571428575,
+        0.45,
+        0.6363636363636365
+      ],
+      "distinct_questions_per_passage": 4.73536526366715,
+      "questions_per_passage": 5.096758587324625,
+      "passages_with_one_distinct_question_pct": 0.58,
+      "distinct_questions_total": 9770,
+      "mean_words": 10.337446606549596,
+      "question_type_pct": {
+        "what": 57.56,
+        "who": 15.07,
+        "how": 10.55,
+        "when": 7.96,
+        "where": 5.59,
+        "why": 1.56,
+        "which": 1.44,
+        "other": 0.27
+      },
+      "question_type_match_pct": 73.09,
+      "word_copy_rate_pct": 77.96,
+      "mean_longest_copied_span_words": 5.30422401518747,
+      "longest_copied_span_ge_5_pct": 47.14,
+      "answer_in_question_pct": 0.71,
+      "by_reference_type": {
+        "what": {
+          "n": 6004,
+          "mean_rougeL": 0.4559722953350941,
+          "mean_meteor": 0.46113394178903744
+        },
+        "how": {
+          "n": 1216,
+          "mean_rougeL": 0.5362459267926406,
+          "mean_meteor": 0.5478626418196813
+        },
+        "who": {
+          "n": 1181,
+          "mean_rougeL": 0.495096017692227,
+          "mean_meteor": 0.49331180783135087
+        },
+        "when": {
+          "n": 712,
+          "mean_rougeL": 0.5825174721003573,
+          "mean_meteor": 0.5993282012414065
+        },
+        "which": {
+          "n": 699,
+          "mean_rougeL": 0.3754419737516422,
+          "mean_meteor": 0.3833550364723839
+        },
+        "where": {
+          "n": 474,
+          "mean_rougeL": 0.5044870490601675,
+          "mean_meteor": 0.5126451432545359
+        },
+        "why": {
+          "n": 155,
+          "mean_rougeL": 0.44494422741995854,
+          "mean_meteor": 0.4600315685379933
+        },
+        "other": {
+          "n": 94,
+          "mean_rougeL": 0.34701822527760373,
+          "mean_meteor": 0.3449414844411747
+        }
+      }
+    }
+  },
+  "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+  "reference": {
+    "word_copy_rate_pct": 65.22,
+    "mean_longest_copied_span_words": 3.082392026578073,
+    "longest_copied_span_ge_5_pct": 16.09,
+    "answer_in_question_pct": 0.32,
+    "mean_words": 10.408068343616517,
+    "question_type_pct": {
+      "what": 56.99,
+      "how": 11.54,
+      "who": 11.21,
+      "when": 6.76,
+      "which": 6.64,
+      "where": 4.5,
+      "why": 1.47,
+      "other": 0.89
+    }
+  },
+  "paired_bootstrap_aware_minus_agnostic": {
+    "resamples": 1000,
+    "unit": "passage",
+    "ci95": {
+      "bleu": {
+        "lo": 13.347295280339452,
+        "hi": 14.448358796013636,
+        "aware_minus_agnostic_never_le_0": true
+      },
+      "rougeL": {
+        "lo": 0.20761419135987702,
+        "hi": 0.2189263911952104,
+        "aware_minus_agnostic_never_le_0": true
+      },
+      "meteor": {
+        "lo": 0.21319426835835825,
+        "hi": 0.22509087311339107,
+        "aware_minus_agnostic_never_le_0": true
+      }
+    }
+  },
+  "rougeL_head_to_head_pct": {
+    "aware_better": 77.06,
+    "tie": 6.64,
+    "agnostic_better": 16.31
+  }
+}
