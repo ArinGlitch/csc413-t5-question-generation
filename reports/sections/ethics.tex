@@ -1,25 +1,23 @@
-% Ethical Considerations SKELETON (rubric: Ethical Considerations 2 marks; ~0.25 page).
-% The proposal's ethics section received full marks; keep its structure (risk -> harm in an
-% educational setting -> concrete practice), and add what our results showed.
+% Ethical considerations (rubric: 2 marks; ~0.25 page). Urja.
+% Keeps the proposal's structure (risk -> harm in a course -> concrete practice).
+% Sources: Andy's analysis (factual-error example, answer leaks 0.7%, question types);
+% after scoring, add the measured rates from reports/qualitative/summary.json where marked.
 \providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \section{Ethical considerations}
 \label{sec:ethics}
 
-% Points and their evidence:
-%  1. Misleading or unanswerable questions: fluent output can still be unanswerable, ambiguous
-%     or factually unsupported. Give our measured rates (summary.json: answerability 0/1
-%     counts, tags `unanswerable`, `unsupported_or_hallucinated`, `ambiguous_or_underspecified`).
-%     Harm: students practise on wrong or confusing questions.
-%  2. Human review is required: the intended use is a drafting aid; an instructor reviews,
-%     edits, approves or rejects every question before it reaches students (proposal).
-%  3. Not for assessment on its own: generated questions should not be the sole basis for
-%     evaluating students.
-%  4. Metric misuse: overlap scores measure similarity to one reference, not educational value;
-%     reporting them as "quality" would mislead adopters.
-%  5. Bias toward factual recall: the "what"-heavy training data (57.0% vs 1.5% "why" on test)
-%     pushes generation toward recall rather than explanation (tables/question_types.tex).
-%  6. Data handling: course documents may contain copyrighted, private or student information;
-%     run the model locally and do not send such material to external services. SQuAD is
-%     CC BY-SA 4.0; we do not redistribute the dataset.
-\todo{Write points 1-6 (~0.25 page), using the measured rates in point 1.}
+The main risk is a fluent question that is wrong. A model can change a fact from the passage
+while keeping most of its wording (Section~\ref{sec:quant} gives an example), and in our human
+evaluation \todo{n of 50 answer-agnostic and n of 50 answer-aware questions} could not be
+answered from the passage. Students who practise on such questions may learn something false
+or lose confidence, and overlap metrics do not detect these errors. The system should
+therefore only draft questions: an instructor reviews, edits, approves or rejects each one
+before students see it, and generated questions should never be the only basis for assessing a
+student. Reporting BLEU or ROUGE-L as ``question quality'' would also mislead adopters, since
+these scores reward copying and matching the reference rather than educational value. Because
+the training data is dominated by factual ``what'' questions, the models favour recall over
+explanation; instructors who rely on them could narrow what their students practise. Finally,
+course materials may contain copyrighted text or private student information, so the model
+should run locally rather than send documents to an external service. SQuAD is released under
+CC BY-SA 4.0, which permits our use with attribution.

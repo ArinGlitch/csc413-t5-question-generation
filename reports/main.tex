@@ -1,0 +1,73 @@
+% CSC413 final report: main file that assembles every section.
+%
+% Build: put the official NeurIPS 2026 style file (neurips_2026.sty, from the NeurIPS 2026
+% author kit or Overleaf's NeurIPS 2026 template) next to this file, then run
+%   pdflatex main && bibtex main && pdflatex main && pdflatex main
+% from reports/. For Overleaf, `python scripts/bundle_report.py` writes a zip with this file,
+% sections/, tables/, the figures and the bibliography in the layout this file expects.
+%
+% Course rules: exactly 8 pages of main content (everything before the references);
+% references may go beyond. Figure text must be about body size (figures are drawn 5.5 in wide
+% with 9 pt text; include them at \linewidth).
+%
+% Each section lives in its own file under sections/. A section that has not been added yet
+% shows a red placeholder instead of breaking the build.
+
+\documentclass{article}
+
+% "preprint" prints the author names without the anonymous-submission notice.
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+
+% Figures are stored in the repository's top-level figures/ folder; sections refer to them
+% as figures/<name>.pdf.
+\graphicspath{{../}{./}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% \inputsection{file}{Title}: input sections/file.tex, or a titled placeholder (labelled
+% sec:file) if that file does not exist yet.
+\newcommand{\inputsection}[2]{%
+  \IfFileExists{sections/#1.tex}{\input{sections/#1}}%
+    {\section{#2}\label{sec:#1}\todo{add sections/#1.tex}}}
+
+\title{Study Question Generation with T5:\\
+  Comparing Answer-Agnostic and Answer-Aware Inputs}
+
+\author{%
+  Aaryan Gupta \And Andy Tran \And John Luc \And Urja Sood \\
+  University of Toronto Mississauga \\
+}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/abstract}
+
+\inputsection{introduction}{Introduction}
+\inputsection{related_work}{Background and related work}
+\input{sections/data}
+\inputsection{model}{Model architecture}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/limitations}
+\input{sections/ethics}
+\input{sections/conclusion}
+
+% ---- 8-page limit ends here; references may continue beyond it. ----
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

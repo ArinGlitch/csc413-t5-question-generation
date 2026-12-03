@@ -1,28 +1,25 @@
-% Limitations section SKELETON (rubric: Limitations 2 marks; Limitations + Ethics ~0.5 page).
-% Each point is already supported by a project file; write each as one or two sentences that
-% say what the limitation is and how it affects our conclusions. Drop points that the final
-% results make irrelevant, and add any new ones the error analysis reveals.
+% Limitations (rubric: 2 marks; Limitations + Ethics ~0.5 page). Urja.
+% Sources: reports/results_analysis.json (multi-reference scores, question types),
+% reports/data_stats.json (question types, truncation), learning-rate search records,
+% reports/qualitative/protocol.md (sample size). Update the human-evaluation sentence once
+% the number of raters is final.
 \providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \section{Limitations}
 \label{sec:limitations}
 
-% Points and their evidence:
-%  1. Single reference: BLEU/ROUGE-L/METEOR compare against one SQuAD question, but a passage
-%     supports many valid questions (proposal; evaluate.py). Quantify with the count of
-%     `valid_alternative_to_reference` tags in summary.json.
-%  2. Domain: SQuAD 1.1 is English Wikipedia; course readings differ in subject, style and
-%     length. We did not test on real course material (an optional extension in the proposal).
-%  3. Question types: 57.0% of test reference questions start with "what" and 1.5% with "why"
-%     (data_stats.json, test split), so both models learn mostly factual-recall questions.
-%     Compare with tables/question_types.tex.
-%  4. Human evaluation scale: 50 examples (100 questions), \todo{one / two} reviewer(s); the
-%     sign test has limited power, so a non-significant result is not evidence of no
-%     difference (protocol.md section 6).
-%  5. One training seed per configuration, \todo{and a small / no} hyperparameter search
-%     (tables/tuning.tex), so run-to-run variance is not measured.
-%  6. Truncation: inputs are cut at 512 tokens; the answer is cut off in 13 test examples
-%     (0.12%), which neither model can then ask about (data_stats.json).
-%  7. Answer-agnostic setting: deterministic decoding yields one question per passage, so the
-%     comparison measures single-question quality, not the coverage of several questions.
-\todo{Write points 1-7 (trim to fit ~0.25 page).}
+\textbf{Evaluation.} Each automatic score compares a question with one SQuAD reference, and
+Section~\ref{sec:quant} shows how much this matters: when every question on the passage counts
+as a reference, the gap between the models falls from 13.9 to 2.0 BLEU. The human evaluation
+covers only 50 examples rated by \todo{one rater}, so it can reveal large differences and
+common failures but not small ones. \textbf{Comparison.} The answer-aware model was given the
+gold SQuAD answer. In practice an instructor or another system would have to choose the
+answer span, so its scores are an upper bound for that setting. With deterministic decoding
+the answer-agnostic model asks exactly one question per passage, and we did not measure how
+well a set of questions would cover a passage. \textbf{Data and training.} SQuAD contains
+English Wikipedia text and mostly factual questions (57.0\% of test questions start with
+``what'' and 1.5\% with ``why''), so neither model learns to ask for explanations, and we did
+not test either model on real course material. Each configuration was trained once (one seed),
+the search covered only three learning rates with a fixed three-epoch budget, and validation
+loss was still decreasing slightly at the last epoch. Finally, inputs are cut at 512 tokens,
+which removes the answer from the passage in 13 test examples (0.12\%).

@@ -1,35 +1,23 @@
-% Discussion section SKELETON (rubric: Discussion 4 marks; shares ~2-3 pages with Results).
-% Interpretation only: every claim must point to a number in the Results section. Write it
-% after the final tables exist; the questions below are what the discussion must answer.
+% Discussion (rubric: Discussion 4 marks; shares ~2-3 pages with Results). Written by the team
+% once the human evaluation is summarized. Interpretation only: every claim must point to a
+% number in Section~\ref{sec:results}.
+% Do NOT repeat Andy's "What the scores do not tell us" (sec:quant): it already covers the
+% single-reference bias, copying, and question-type limits. Build on it instead.
 \providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Does answer conditioning help?}
-% Answer the research question with both kinds of evidence: tables/results.tex (metrics) and
-% tables/qualitative.tex (human ratings, preference, sign test).
-% Structural point to explain (a property of the setup, verified on the PR #3 outputs): with
-% deterministic decoding the answer-agnostic model receives the same input for every question
-% on a passage, so it can produce at most one question per passage (2,064 distinct questions
-% for 10,535 test examples across 2,067 passages), while each reference asks about a
-% different answer. Part of its lower overlap score is therefore built into the task, not only
-% a quality difference. Confirm the count from tables/question_types.tex.
-\todo{Answer the research question, weighing metric and human evidence.}
-
-\subsection{Where automatic metrics and human judgments disagree}
-% Evidence: summary.json counts of `valid_alternative_to_reference` (good questions that
-% differ from the reference) and high-overlap questions that were rated poorly.
-\todo{How often overlap metrics under- or over-rate questions, with counts.}
-
-\subsection{What the models get wrong}
-% Evidence: failure_tag_counts per model in summary.json; truncation-related cases (13 test
-% examples, 0.12%, have the answer cut off by the 512-token limit: data_stats.json); question
-% types vs the reference distribution (tables/question_types.tex).
-\todo{Most common failure patterns per model, with counts from the 50-example sample.}
-
-\subsection{Is the performance reasonable?}
-% The course README asks for a justification of reasonable performance or a hypothesis for
-% poor performance. Evidence: training curves (no overfitting / still improving), human
-% ratings, examples.
-\todo{Justify (or explain) the performance level.}
+% 1. Does answer conditioning help? Weigh the single-reference gap (13.9 BLEU), the
+%    multi-reference gap (2.0 BLEU, sec:quant) and the human ratings/preferences
+%    (tab:qualitative). If humans prefer the answer-aware questions by much less than the
+%    single-reference metrics suggest, say so: the metric gap is mostly about matching the
+%    reference's target fact.
+% 2. Where metrics and humans disagree: counts of `valid_alternative_to_reference` and of
+%    high-overlap questions rated poorly (summary.json).
+% 3. What each model gets wrong: most frequent failure tags per model (summary.json); link to
+%    copying (sec:quant) and truncation (13 test examples).
+% 4. Is the performance reasonable? (Required by the course.) Training curves show no
+%    overfitting (sec:training-curves); human ratings show how many questions an instructor
+%    could use as is.
+\todo{Write after the human evaluation is summarized.}
