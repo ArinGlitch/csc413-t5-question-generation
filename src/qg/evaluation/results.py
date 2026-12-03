@@ -301,9 +301,21 @@ def qualitative_rows(summary):
     return rows
 
 
-def preference_text(summary):
+def p_value(pv, tex=True):
+    """Three significant figures; below 0.001 as a power of ten (9.85\\times10^{-5} in LaTeX)."""
+    if pv >= 1e-3:
+        return f"{pv:.3g}"
+    mantissa, exponent = f"{pv:.2e}".split("e")
+    return rf"{mantissa}\times10^{{{int(exponent)}}}" if tex else f"{mantissa}e{int(exponent)}"
+
+
+def preference_text(summary, tex=True):
     p, pv = summary["pairwise_preference"], summary["sign_test_two_sided_p"]
-    test = "no decisive preferences" if pv is None else f"two-sided sign test $p = {pv:.3g}$"
+    if pv is None:
+        test = "no decisive preferences"
+    else:
+        value = p_value(pv, tex)
+        test = f"two-sided sign test $p = {value}$" if tex else f"two-sided sign test p = {value}"
     return (f"answer-agnostic {p['answer_agnostic']}, answer-aware {p['answer_aware']}, "
             f"tie {p['tie']}, neither {p['neither']} ({test})")
 
@@ -314,7 +326,7 @@ def qualitative_tex(summary, summary_path, sources_path):
                      for label, v in qualitative_rows(summary))
     return header(sources_path, [summary_path]) + rf"""\begin{{table}}[t]
   \caption{{Human ratings of the {n} questions from each model on a sample of {n} test
-    examples fixed before any outputs were generated. Each criterion is scored 0--2 and shown
+    examples fixed before any test outputs were viewed. Each criterion is scored 0--2 and shown
     as counts of 0 / 1 / 2. The two questions for each example were rated blind, labelled A
     and B in random order. Preferred question: {preference_text(summary)}.}}
   \label{{tab:qualitative}}
@@ -399,7 +411,7 @@ def results_md(runs, candidates, summary, qt=None):
                 "| | Answer-agnostic | Answer-aware |", "| --- | :---: | :---: |"]
         out += [f"| {label} | {v['answer_agnostic']} | {v['answer_aware']} |"
                 for label, v in qualitative_rows(summary)]
-        out += ["", "Preferred question: " + preference_text(summary).replace("$", "") + "."]
+        out += ["", "Preferred question: " + preference_text(summary, tex=False) + "."]
     return "\n".join(out) + "\n"
 
 

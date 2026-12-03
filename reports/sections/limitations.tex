@@ -11,8 +11,10 @@
 \textbf{Evaluation.} Each automatic score compares a question with one SQuAD reference, and
 Section~\ref{sec:quant} shows how much this matters: when every question on the passage counts
 as a reference, the gap between the models falls from 13.9 to 2.0 BLEU. The human evaluation
-covers only 50 examples rated by \todo{one rater}, so it can reveal large differences and
-common failures but not small ones. \textbf{Comparison.} The answer-aware model was given the
+covers only 50 examples rated by one team member, who knew the project's hypotheses although
+not which model wrote which question, and without a second rater we cannot measure agreement.
+It can reveal large differences, such as the preference for the answer-aware model, and
+common failures, but not small ones such as the gaps in grammar or answerability. \textbf{Comparison.} The answer-aware model was given the
 gold SQuAD answer. In practice an instructor or another system would have to choose the
 answer span, so its scores are an upper bound for that setting. With deterministic decoding
 the answer-agnostic model asks exactly one question per passage, and we did not measure how

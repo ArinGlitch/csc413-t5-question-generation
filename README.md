@@ -200,21 +200,51 @@ metrics when given the dataset answer. The [results CSV](reports/results.csv) re
 the measured scores. The run records' hand-picked examples are preliminary. The
 report's qualitative examples come from the separate blinded evaluation.
 
-Human evaluation follows the [blinded protocol](reports/qualitative/protocol.md).
-Both models are scored as A/B on the same
-[50 frozen test examples](reports/qualitative/sample_manifest.json).
-After preparing the test split, create the scoring sheet from the archived Windows
-predictions used for the results above:
+### Human evaluation
 
-```bash
-python -m qg.evaluation.qualitative prepare \
-  --agnostic reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test.jsonl \
-  --aware reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test.jsonl
-```
+Both models were rated blind (A/B in random order) on the same
+[50 frozen test examples](reports/qualitative/sample_manifest.json), following the
+[protocol](reports/qualitative/protocol.md); one rater, 2026-12-03.
 
-Score the sheet before opening the separate blind key. Follow the protocol for
-unblinding and summarizing. Keep the hand-picked run examples separate from the
-examples drawn from the scored sample.
+| | Answer-agnostic | Answer-aware |
+| --- | :---: | :---: |
+| Relevance (0 / 1 / 2) | 3 / 3 / 44 | 0 / 3 / 47 |
+| Answerability (0 / 1 / 2) | 3 / 8 / 39 | 0 / 8 / 42 |
+| Grammar (0 / 1 / 2) | 1 / 4 / 45 | 1 / 6 / 43 |
+| All three scored 2 | 38 | 38 |
+| Asks for the target answer | 5 | 42 |
+
+The answer-aware question was preferred 37 times to 10 (3 ties; sign test p < 0.001), mainly
+because it asks for the intended answer: both models wrote 38 fully acceptable questions. When
+every question on the passage counts as a reference, the BLEU gap falls from 13.9 to 2.0
+(`reports/results_analysis.json`), so most of the single-reference gap reflects which fact a
+question asks about rather than its quality. Full records:
+[`records.csv`](reports/qualitative/records.csv), [`summary.json`](reports/qualitative/summary.json).
+
+### One successful and one unsuccessful test example
+
+Both are from the rated sample; full passages, scores and tags are in
+[`reports/qualitative_examples.md`](reports/qualitative_examples.md).
+
+**Success** (`56f7fde8a6d7ea1400e17368`). Passage: "In 1516, Johann Tetzel … was sent to Germany …
+to sell indulgences to raise money to rebuild St. Peter's Basilica in Rome." Target answer:
+*rebuild St. Peter's Basilica*. Reference: "Why was Tetzel seeking money in Germany?"
+Answer-aware: "What did Tetzel sell indulgences to raise money for?" (relevance 2, answerability
+2, grammar 2, asks for the answer, preferred). The question is correct but worded differently
+from the reference, so its sentence BLEU is only 5.5.
+
+**Failure** (`57266193dd62a815002e832b`). Passage: "… a layered model of the Earth, with a crust
+and lithosphere on top, the mantle below …" Target answer: *crust*. Reference: "In the layered
+model of the Earth, the outermost layer is what?" Answer-aware: "What part of the earth is on top
+of the lithosphere?" (relevance 1, answerability 1, grammar 2; unsupported, wrong relation). The
+model reverses the passage's relation even though it was given the answer; the answer-agnostic
+question ("What are seismologists able to use in reverse to image the interior of the Earth?",
+2 / 2 / 2) was preferred.
+
+To reproduce the sheet: `python -m qg.evaluation.qualitative prepare --agnostic
+reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test.jsonl
+--aware reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test.jsonl`,
+then `unblind` and `summarize` as described in the protocol.
 
 The report's tables of tuning and human-evaluation results are generated from these run
 records with `python -m qg.evaluation.results`, and its combined loss figure with

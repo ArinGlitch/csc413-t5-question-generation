@@ -1,0 +1,32 @@
+% Background and related work (rubric: 4 marks; at most ~1 page). Revised from the proposal
+% (4/4) by Urja for the team to edit.
+
+\section{Background and related work}
+\label{sec:related_work}
+
+\paragraph{Question generation.} Automatic question generation (QG) produces questions from
+a text passage~\citep{du2017learning}. It reverses extractive question answering, which
+receives a passage and a question and finds the answer span in the passage. QG can be
+\emph{answer-aware}, where a target answer guides generation, or \emph{answer-agnostic},
+where the model receives only the passage and must decide what to ask about. The
+answer-agnostic setting suits our application, since instructors should not need to select
+answers, but it is harder to evaluate because a passage supports many valid questions.
+\citet{du2017learning} introduced an attention-based sequence-to-sequence model for QG on
+SQuAD and studied sentence- and paragraph-level inputs, establishing learned generation as a
+directly relevant approach.
+
+\paragraph{Question generation for education.} \citet{dugan2022feasibility} studied
+answer-agnostic QG on textbook material and found that grammatical questions can still be
+irrelevant or hard to interpret: expert-rated acceptability rose from 33\% to 83\% when
+human-written summaries replaced the original passages. This motivates our human rating of
+relevance and answerability rather than relying only on similarity to a reference.
+
+\paragraph{Pretrained text-to-text models and evaluation.} T5~\citep{raffel2020exploring}
+casts every language task as mapping an input text to an output text, so QG needs only a
+task prefix and fine-tuning rather than a new architecture. We adapt its small pretrained
+variant instead of training a model from scratch, and we keep the architecture fixed while
+varying only whether the target answer is supplied. QG is usually scored with
+BLEU~\citep{papineni2002bleu}, ROUGE-L~\citep{lin2004rouge} and
+METEOR~\citep{banerjee2005meteor}, which measure overlap with a reference question. Because
+the answer-aware model receives extra information and SQuAD provides one reference per
+answer, we interpret its higher scores in that light (Section~\ref{sec:quant}).

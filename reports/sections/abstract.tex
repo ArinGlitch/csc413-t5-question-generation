@@ -1,6 +1,5 @@
-% Abstract draft. Data facts are final (reports/data_stats.json). Everything in \todo{...}
-% must be replaced with measured results from reports/results.csv before submission;
-% do not describe planned runs as completed. Needs \usepackage{xcolor} for the marker.
+% Abstract. Data facts from reports/data_stats.json; results from reports/tables/results.md,
+% reports/results_analysis.json and reports/qualitative/summary.json.
 \providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \begin{abstract}
@@ -15,9 +14,12 @@ data by Wikipedia article into 79,052 training, 8,372 validation and 10,535 test
 no article appears in more than one split. We compare the two models with BLEU, ROUGE-L and
 METEOR, which measure word overlap with a human-written reference question, and with a
 qualitative review of relevance and answerability.
-\todo{One sentence with the main quantitative result, e.g.\ the answer-aware model's BLEU /
-ROUGE-L / METEOR against the answer-agnostic model's, on the test set.}
-\todo{One sentence with the main qualitative finding, e.g.\ the most common failure pattern.}
-Because 58\% of SQuAD questions are ``what'' questions and only 1.4\% are ``why'' questions,
-\todo{state what this means for the question types the models generate, once measured}.
+On the 10,535-example test set, the answer-aware model scores 21.5 BLEU, 0.474 ROUGE-L and
+0.480 METEOR, against 7.6, 0.260 and 0.261 for the answer-agnostic model. However, the gap
+falls from 13.9 to 2.0 BLEU when any question about the same passage counts as a reference.
+In a blinded rating of 50 test examples, each model wrote 38 fully acceptable questions; the
+answer-aware question was preferred 37 times to 10, mainly because it asked for the intended
+answer. Neither model reliably asks for explanations: the answer-agnostic model starts only
+0.1\% of its questions with ``why''. Overlap with one reference question therefore measures
+whether a model picks the reference's fact more than whether it writes a good question.
 \end{abstract}

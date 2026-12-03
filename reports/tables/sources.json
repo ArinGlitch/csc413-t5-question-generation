@@ -22,6 +22,7 @@
     "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_1e-4/log_history.json": "1c1649534b2aba065b50a9a68cd8088c47988ef388e634b7b9e2a73d210ac5dd",
     "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_5e-4/run_config.json": "07db6496608a626d57f778bcd87db59ad6d4ecb968733bda8804aae3e130b861",
     "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_5e-4/log_history.json": "312a4236c14cc05bc979f12db634f04f0892f00f70c1276af54a1a593908eb6c",
+    "reports/qualitative/summary.json": "5e0017d84e21673e65ac17d2cb114a054ef41599c38fa862fe8b406e38c30f82",
     "reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test.jsonl": "0a3fdcf9ab2849524105f2c9d8b82b8f1a7471d98a199c58776467d5170e0bf7",
     "reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test.jsonl": "5cf3cb5539c02ff135e7be2a069551f25e37656482338941a63309a67a98f93d"
   },
@@ -29,6 +30,7 @@
     "reports/tables/results.tex",
     "reports/tables/results.md",
     "reports/tables/question_types.tex",
-    "reports/tables/tuning.tex"
+    "reports/tables/tuning.tex",
+    "reports/tables/qualitative.tex"
   ]
 }

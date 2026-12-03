@@ -202,6 +202,11 @@ class QualitativeTableTests(WorkspaceTest):
         self.assertIn("answer-aware 6, tie 1, neither 1 (two-sided sign test $p = 0.289$)", tex)
         self.assertIn("| All three scored 2 | 3 | 6 |", ws.table("results.md"))
 
+    def test_small_p_values_are_written_as_powers_of_ten(self):
+        self.assertEqual(results.p_value(0.0123), "0.0123")
+        self.assertEqual(results.p_value(9.848878e-05), r"9.85\times10^{-5}")
+        self.assertEqual(results.p_value(9.848878e-05, tex=False), "9.85e-5")
+
 
 class QuestionTypeTests(WorkspaceTest):
     def write_predictions(self, ws, mode, questions):

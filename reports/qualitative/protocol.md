@@ -201,6 +201,25 @@ What is committed: this protocol, `sample_manifest.json` and, after scoring,
 `summary.json` and the unblinded scores. Raw prediction files, the full scoring sheet and the
 blind key stay in `outputs/` unless the team reviews them for inclusion.
 
+## Scoring record
+
+Scored on 2026-12-03 by Urja (one reviewer), with the blind key unopened until the sheet was
+complete. All 50 rows were filled; no example was replaced or rescored after unblinding.
+
+Handling note: in the downloaded copy of the sheet, the ID, passage and question columns were
+damaged when it was imported into the spreadsheet used for the pilot. Rows 1–8 carried the
+pilot's example IDs and text, and rows 9–50 had these columns blank. The score, tag, preference and note
+columns were intact and in the original item order (1–50). The scored sheet was rebuilt from
+the original `scoring_sheet.csv` (IDs, passages, questions) and the downloaded score columns,
+matched by row position. We checked the alignment by matching each row's free-text note to
+that item's passage and questions; all 50 matched. Both the downloaded file and the rebuilt
+sheet are kept in `outputs/qualitative/`. `unblind` validated the rebuilt sheet with no errors
+or warnings. Records: `records.csv`; summary: `summary.json`.
+
+Timing note: the sample was frozen (2026-12-02) before the rater viewed any test outputs. The
+selected models' predictions already existed in an open pull request but were not opened
+before scoring, and the sample is a seeded random draw that does not read predictions.
+
 ## Change log
 
 | Version | Date | Change |

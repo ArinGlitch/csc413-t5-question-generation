@@ -36,3 +36,15 @@ Question types, % of test examples (first question word):
 | why | 1.5 | 0.1 | 1.6 |
 | other | 0.9 | 0.1 | 0.3 |
 | distinct questions | 10,533 | 2,064 | 9,772 |
+
+Human ratings on 50 frozen test examples (counts of scores 0 / 1 / 2):
+
+| | Answer-agnostic | Answer-aware |
+| --- | :---: | :---: |
+| Relevance (0 / 1 / 2) | 3 / 3 / 44 | 0 / 3 / 47 |
+| Answerability (0 / 1 / 2) | 3 / 8 / 39 | 0 / 8 / 42 |
+| Grammar (0 / 1 / 2) | 1 / 4 / 45 | 1 / 6 / 43 |
+| All three scored 2 | 38 | 38 |
+| Targets the given answer | 5 | 42 |
+
+Preferred question: answer-agnostic 10, answer-aware 37, tie 3, neither 0 (two-sided sign test p = 9.85e-5).

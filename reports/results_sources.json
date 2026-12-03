@@ -2,7 +2,7 @@
   "_how_to_use": [
     "Inputs for `python -m qg.evaluation.results` (writes reports/tables/).",
     "Final runs: the 3e-4 baselines selected by the validation-only learning-rate search.",
-    "Add qualitative_summary once the blind scoring has been summarized."
+    "qualitative_summary: the blinded human evaluation (reports/qualitative/summary.json)."
   ],
   "base_dir": ".",
   "test_split": "data/processed/test.jsonl",
@@ -64,5 +64,5 @@
       "log_history": "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_5e-4/log_history.json"
     }
   ],
-  "qualitative_summary": null
+  "qualitative_summary": "reports/qualitative/summary.json"
 }
