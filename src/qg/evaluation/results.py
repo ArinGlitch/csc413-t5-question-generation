@@ -11,14 +11,15 @@ reports/results_sources.template.json) names those files:
   runs                 for answer_agnostic and answer_aware, the final (selected) run:
                        run_config, provenance, log_history, validation_metrics, test_metrics
   tuning               optional list of candidate runs, each with mode, run_config and
-                       validation_metrics; the final runs must be among them and must be
+                       log_history (or validation_metrics); the final runs must be among
+                       them and must be
                        the candidate with the lowest validation loss for their mode
   qualitative_summary  optional; summary.json from `qg.evaluation.qualitative summarize`
   runs.<mode>.predictions  optional; the generated test questions, for the question-type table
 
-Outputs: reports/results.csv, and in reports/tables/: results.tex, results.md, plus
-tuning.tex, qualitative.tex and question_types.tex when those sources are given, and
-sources.json.
+Outputs, in reports/tables/: results.tex, results.md, plus tuning.tex, qualitative.tex and
+question_types.tex when those sources are given, and sources.json; with --csv, also a results
+CSV in the reports/results.csv format.
 Nothing is written unless every check passes.
 """
 import argparse
@@ -133,11 +134,17 @@ def check_tuning(tuning, runs, base):
         config = load(base / entry["run_config"])
         if config.get("mode") != mode:
             raise ValueError(f"tuning[{i}]: run_config records mode {config.get('mode')!r}")
-        metrics = load(base / entry["validation_metrics"])
+        # Selection uses the lowest epoch-end validation loss from the training log, as the
+        # search did; validation_metrics (a separate pass after reloading) is the fallback.
+        if "log_history" in entry:
+            source = base / entry["log_history"]
+            loss = min(e["loss"] for e in epoch_validation(load(source)))
+        else:
+            source = base / entry["validation_metrics"]
+            loss = load(source)["eval_loss"]
         candidates.append(dict(mode=mode, name=entry.get("name", f"candidate {i + 1}"),
-                               config=config, loss=metrics["eval_loss"],
-                               paths=[base / entry["run_config"],
-                                      base / entry["validation_metrics"]]))
+                               config=config, loss=loss,
+                               paths=[base / entry["run_config"], source]))
     for mode in MODES:
         mine = [c for c in candidates if c["mode"] == mode]
         if not mine:
@@ -217,7 +224,7 @@ def results_rows(runs):
     rows = {}
     for mode, run in runs.items():
         m, val = run["test_metrics"], epoch_validation(run["log_history"])
-        rows[mode] = dict(val=run["validation_metrics"]["eval_loss"], bleu=m["bleu"],
+        rows[mode] = dict(val=min(e["loss"] for e in val), bleu=m["bleu"],
                           rougeL=m["rougeL"], meteor=m["meteor"], epochs=val)
     return rows
 
@@ -231,7 +238,7 @@ def results_tex(runs, sources_path):
     files = [p for m in MODES for p in runs[m]["paths"].values()]
     return header(sources_path, files) + rf"""\begin{{table}}[t]
   \caption{{Results on all {count:,} test examples. Validation loss is the token-level
-    cross-entropy of the selected checkpoint on the validation split. BLEU-4 is corpus-level
+    cross-entropy on the validation split at the end of the selected epoch. BLEU-4 is corpus-level
     SacreBLEU (0--100); ROUGE-L F1 and METEOR are means over examples (0--1). Each generated
     question is compared with the single SQuAD reference question. Best test score in bold.}}
   \label{{tab:results}}
@@ -323,6 +330,8 @@ def qualitative_tex(summary, summary_path, sources_path):
 """
 
 
+MD_NAMES = dict(learning_rate="Learning rate", epochs="Epochs", batch_size="Batch size",
+                gradient_accumulation_steps="Gradient accumulation", weight_decay="Weight decay")
 QT_COLUMNS = (("reference", "Reference"), ("answer_agnostic", "Answer-agnostic"),
               ("answer_aware", "Answer-aware"))
 
@@ -368,9 +377,11 @@ def results_md(runs, candidates, summary, qt=None):
     if candidates:
         varying = varying_keys(candidates)
         out += ["", "Hyperparameter search (validation loss; selected run in bold):", "",
-                "| Model | " + " | ".join(varying) + " | Validation loss |",
+                "| Model | " + " | ".join(MD_NAMES.get(k, k) for k in varying)
+                + " | Validation loss |",
                 "| --- |" + " ---: |" * (len(varying) + 1)]
-        for c in candidates:
+        for c in sorted(candidates, key=lambda c: (MODES.index(c["mode"]),
+                                                   [c["config"].get(k) for k in varying])):
             loss = f"**{f3(c['loss'])}**" if c["selected"] else f3(c["loss"])
             out.append(f"| {MODE_NAMES[c['mode']]} | "
                        + " | ".join(f"{c['config'].get(k):g}" for k in varying) + f" | {loss} |")
@@ -442,25 +453,29 @@ def build(sources_path, csv_path, tables_dir, test_split=None):
         written["qualitative.tex"] = qualitative_tex(summary, base / summary_path, sources_path)
     for name, text in written.items():
         (tables_dir / name).write_text(text, encoding="utf-8")
-    with open(csv_path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS)
-        writer.writeheader()
-        writer.writerows(csv_rows(runs, notes))
+    outputs = [str(tables_dir / n) for n in written]
+    if csv_path:
+        with open(csv_path, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS)
+            writer.writeheader()
+            writer.writerows(csv_rows(runs, notes))
+        outputs.insert(0, str(csv_path))
     files = ([test_split] + [p for m in MODES for p in runs[m]["paths"].values()]
              + [p for c in candidates for p in c["paths"]]
              + ([base / summary_path] if summary else []) + (qt["paths"] if qt else []))
     write_json(tables_dir / "sources.json", dict(
         generated=datetime.date.today().isoformat(), manifest=str(sources_path),
         notes=notes, files={str(p): sha256(p) for p in files},
-        outputs=[str(csv_path)] + [str(tables_dir / n) for n in written]))
-    return notes, [str(csv_path)] + [str(tables_dir / n) for n in written]
+        outputs=outputs))
+    return notes, outputs
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--sources", default="reports/results_sources.json")
-    p.add_argument("--csv", default="reports/results.csv")
+    p.add_argument("--csv", help="Also write a results CSV in the reports/results.csv format "
+                   "(off by default: that file is maintained with the run records)")
     p.add_argument("--tables-dir", default="reports/tables")
     p.add_argument("--test-split", help="Override the manifest's test_split path")
     args = p.parse_args(argv)

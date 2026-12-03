@@ -1,0 +1,68 @@
+{
+  "_how_to_use": [
+    "Inputs for `python -m qg.evaluation.results` (writes reports/tables/).",
+    "Final runs: the 3e-4 baselines selected by the validation-only learning-rate search.",
+    "Add qualitative_summary once the blind scoring has been summarized."
+  ],
+  "base_dir": ".",
+  "test_split": "data/processed/test.jsonl",
+  "runs": {
+    "answer_agnostic": {
+      "name": "windows_4090_answer_agnostic",
+      "run_config": "reports/windows_4090_answer_agnostic_records/training/run_config.json",
+      "provenance": "reports/windows_4090_answer_agnostic_records/training/provenance.json",
+      "log_history": "reports/windows_4090_answer_agnostic_records/training/log_history.json",
+      "validation_metrics": "reports/windows_4090_answer_agnostic_records/training/validation_metrics.json",
+      "test_metrics": "reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test_metrics.json",
+      "predictions": "reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test.jsonl"
+    },
+    "answer_aware": {
+      "name": "windows_4090_answer_aware",
+      "run_config": "reports/windows_4090_answer_aware_records/training/run_config.json",
+      "provenance": "reports/windows_4090_answer_aware_records/training/provenance.json",
+      "log_history": "reports/windows_4090_answer_aware_records/training/log_history.json",
+      "validation_metrics": "reports/windows_4090_answer_aware_records/training/validation_metrics.json",
+      "test_metrics": "reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test_metrics.json",
+      "predictions": "reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test.jsonl"
+    }
+  },
+  "tuning": [
+    {
+      "mode": "answer_agnostic",
+      "name": "lr 3e-4 (final run)",
+      "run_config": "reports/windows_4090_answer_agnostic_records/training/run_config.json",
+      "log_history": "reports/windows_4090_answer_agnostic_records/training/log_history.json"
+    },
+    {
+      "mode": "answer_agnostic",
+      "name": "lr 1e-4",
+      "run_config": "reports/windows_4090_learning_rate_search/trials/answer_agnostic_lr_1e-4/run_config.json",
+      "log_history": "reports/windows_4090_learning_rate_search/trials/answer_agnostic_lr_1e-4/log_history.json"
+    },
+    {
+      "mode": "answer_agnostic",
+      "name": "lr 5e-4",
+      "run_config": "reports/windows_4090_learning_rate_search/trials/answer_agnostic_lr_5e-4/run_config.json",
+      "log_history": "reports/windows_4090_learning_rate_search/trials/answer_agnostic_lr_5e-4/log_history.json"
+    },
+    {
+      "mode": "answer_aware",
+      "name": "lr 3e-4 (final run)",
+      "run_config": "reports/windows_4090_answer_aware_records/training/run_config.json",
+      "log_history": "reports/windows_4090_answer_aware_records/training/log_history.json"
+    },
+    {
+      "mode": "answer_aware",
+      "name": "lr 1e-4",
+      "run_config": "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_1e-4/run_config.json",
+      "log_history": "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_1e-4/log_history.json"
+    },
+    {
+      "mode": "answer_aware",
+      "name": "lr 5e-4",
+      "run_config": "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_5e-4/run_config.json",
+      "log_history": "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_5e-4/log_history.json"
+    }
+  ],
+  "qualitative_summary": null
+}

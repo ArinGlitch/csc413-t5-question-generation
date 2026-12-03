@@ -93,7 +93,7 @@ class BuildTests(WorkspaceTest):
         self.assertEqual(rows[1]["bleu_0_100"], "21.5000")
         self.assertIn("selected epoch 3 (val loss 1.5300)", rows[1]["notes"])
         tex = ws.table("results.tex")
-        self.assertIn(r"Answer-aware & 1.531 & \textbf{21.50} & \textbf{0.470} & "
+        self.assertIn(r"Answer-aware & 1.530 & \textbf{21.50} & \textbf{0.470} & "
                       r"\textbf{0.480} \\", tex)
         self.assertIn("Results on all 5 test examples", tex)
         self.assertIn("| Answer-agnostic | 1.900 | 1.850 | 1.800 |", ws.table("results.md"))
@@ -125,6 +125,16 @@ class BuildTests(WorkspaceTest):
             ws.build()
 
 
+class CsvTests(WorkspaceTest):
+    def test_csv_is_only_written_when_asked(self):
+        ws = self.make()
+        path = ws.dir / "sources.json"
+        path.write_text(json.dumps(ws.sources))
+        _, outputs = results.build(path, None, ws.dir / "tables")
+        self.assertFalse(any(o.endswith(".csv") for o in outputs))
+        self.assertFalse((ws.dir / "results.csv").exists())
+
+
 class TuningTests(WorkspaceTest):
     def add_candidates(self, ws, aware_final_is_best=True):
         tuning = []
@@ -154,6 +164,15 @@ class TuningTests(WorkspaceTest):
         self.add_candidates(ws, aware_final_is_best=False)
         with self.assertRaisesRegex(ValueError, "answer_aware: the final run is not"):
             ws.build()
+
+    def test_log_history_gives_the_epoch_end_loss(self):
+        ws = self.make()
+        self.add_candidates(ws)
+        for entry in ws.sources["tuning"]:
+            entry["log_history"] = entry.pop("validation_metrics").replace(
+                "validation_metrics", "log_history")
+        ws.build()
+        self.assertIn(r"Answer-agnostic & 0.0003 & \textbf{1.800} \\", ws.table("tuning.tex"))
 
     def test_a_single_configuration_is_not_reported_as_a_search(self):
         ws = self.make()
