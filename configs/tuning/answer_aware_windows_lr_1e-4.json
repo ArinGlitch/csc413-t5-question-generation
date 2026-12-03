@@ -1,0 +1,19 @@
+{
+  "model_name": "google-t5/t5-small",
+  "mode": "answer_aware",
+  "seed": 42,
+  "data_dir": "data/processed",
+  "output_dir": "checkpoints/windows_4090/tuning/answer_aware_lr_1e-4",
+  "max_source_length": 512,
+  "max_target_length": 64,
+  "learning_rate": 0.0001,
+  "batch_size": 8,
+  "gradient_accumulation_steps": 2,
+  "epochs": 3,
+  "weight_decay": 0.01,
+  "bf16": true,
+  "tf32": true,
+  "dataloader_pin_memory": true,
+  "group_by_length": true,
+  "optim": "adamw_torch_fused"
+}

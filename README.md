@@ -5,7 +5,7 @@ UTM CSC413 four-person project comparing independently fine-tuned **T5-small** m
 - **Answer-agnostic baseline:** `generate question: context: [passage]`
 - **Answer-aware:** `generate question: answer: [answer] context: [passage]`
 
-Status: implementation scaffold; no training runs or measured results yet. Public repository.
+Both Windows T5-small baselines are trained and evaluated on the held-out SQuAD test split.
 
 ## Setup and run
 
@@ -33,7 +33,54 @@ pip freeze > outputs/environment-lock.txt
 For a smoke run, copy a config, give it a new `output_dir`, and use
 `--max-train-samples 16 --max-eval-samples 8 --max-steps 2` with the training command.
 Existing run directories are protected from accidental overwriting. To repeat an experiment,
-use a new output directory. Checkpoints and datasets are ignored by Git.
+use a new output directory. Datasets and locally generated checkpoints stay out of Git.
+The small inference configs and tokenizers and the reviewed test predictions under `reports/`
+are tracked as evaluation evidence. The optional trained weights are release assets.
+
+### Windows reproduction and optional inference weights
+
+To retrain both models on a CUDA-capable Windows machine, first install the project
+dependencies and run `python -m qg.data.preprocess`. Then run this in PowerShell
+from the repository root with the project environment active:
+
+```powershell
+$runStamp = Get-Date -Format 'yyyyMMdd-HHmmssfff'
+New-Item -ItemType Directory -Path outputs -Force | Out-Null
+
+foreach ($mode in 'answer_agnostic', 'answer_aware') {
+    $config = Get-Content -Raw -LiteralPath "configs/${mode}_windows.json" | ConvertFrom-Json
+    $config.output_dir = "checkpoints/windows_4090/reproductions/$runStamp/$mode"
+    $runConfig = Join-Path $PWD.Path "outputs/reproduce_${mode}_$runStamp.json"
+    [System.IO.File]::WriteAllText($runConfig, ($config | ConvertTo-Json -Depth 10))
+    python -m qg.models.train --config $runConfig
+    if ($LASTEXITCODE -ne 0) { throw "Training failed for $mode." }
+}
+```
+
+This copies the recorded training settings into new config files and saves each run
+under `checkpoints/windows_4090/reproductions/`. The published checkpoint folders
+are separate. The standard configs above use portable defaults for Mac and CPU runs.
+The Windows run records include the exact config and a dependency freeze captured
+from the same Windows virtual environment after training.
+
+To generate with the published Windows checkpoints on Mac or another machine, download
+the two optional assets from the [Windows T5-small checkpoints release](https://github.com/ArinGlitch/csc413-t5-question-generation/releases/tag/windows-t5-checkpoints-v1)
+that correspond to the models you want to use. Save each file at the matching path in a
+checkout set aside for the Windows runs.
+
+| Release asset | Save as |
+| --- | --- |
+| `answer-agnostic-model.safetensors` | `checkpoints/windows_4090/answer_agnostic/best/model.safetensors` |
+| `answer-aware-model.safetensors` | `checkpoints/windows_4090/answer_aware/best/model.safetensors` |
+
+```bash
+python -m qg.models.generate --run-dir checkpoints/windows_4090/answer_agnostic --output outputs/windows_4090_answer_agnostic_test.jsonl
+python -m qg.models.generate --run-dir checkpoints/windows_4090/answer_aware --output outputs/windows_4090_answer_aware_test.jsonl
+```
+
+Both commands read `data/processed/test.jsonl` by default. Use `--input` to point to an
+existing copy in another checkout. Generation uses CUDA, then Apple MPS, then CPU,
+according to availability.
 
 ## Architecture and parameters
 
@@ -50,11 +97,12 @@ flowchart LR
   B --> O[Generated question]
 ```
 
-Both runs start from `google-t5/t5-small` independently. All parameters are fine-tuned.
-The script counts actual total/trainable parameters in each run's `provenance.json`.
+Both runs start from `google-t5/t5-small` independently. Each has **60,506,624
+trainable parameters**, measured with the trainer's parameter count in each run's
+`provenance.json`.
 Parameters come from shared embeddings, encoder/decoder attention projections,
 feed-forward layers, layer normalization and relative position biases; tied weights are
-counted once. Add the measured count and final architecture figure after training.
+counted once.
 
 ## Data and experimental design
 
@@ -94,14 +142,40 @@ in 13 of 10,535 examples (0.12%). The answer prefix itself is never truncated.
 
 ## Training and tuning
 
-Starter settings: learning rate 0.0003, batch size 8, gradient accumulation 2, three epochs,
-weight decay 0.01, seed 42. These are initial settings, not tuned results. Trainer uses
-AdamW by default and selects the checkpoint with lowest validation loss. Training records
-config, versions, data hashes, parameter counts, losses and validation metrics.
+The two Windows baselines used the same fixed settings to isolate the effect of answer
+conditioning. Both ran for three epochs with initial learning rate `3e-4`, linear decay,
+per-device batch size 8, gradient accumulation 2, weight decay 0.01, and seed 42.
+The RTX 4090 Laptop GPU runs used BF16 mixed precision, TF32, pinned memory, batching
+by length, and fused AdamW. The trainer selects the checkpoint with lowest validation
+loss and records the Git commit, dirty-tree flag, config, package versions, split hashes,
+parameter counts, and training metrics.
 
-Tune on validation only, save each configuration in a separate run directory, record the
-search and hardware/runtime, then freeze settings before test evaluation. Export real loss
-curves into `figures/`. Repeat seeds if resources permit.
+The original test scores use the fixed, untuned baseline settings. The matched
+validation-only search compares `1e-4`, `3e-4`, and `5e-4` at the same three-epoch budget
+for each mode. The existing baselines supply the `3e-4` entries, and the two alternatives
+are run independently for both modes. Keep the other settings fixed, then select each
+mode's learning rate and checkpoint by minimum epoch-end validation loss. An exact tie
+keeps the baseline. This design selects a checkpoint within the three-epoch budget.
+
+In the Windows project environment, queue the four additional runs with
+`python -u scripts/run_windows_lr_search.py`. The script records its validation losses
+and selections in `checkpoints/windows_4090/tuning/validation_search.json`. The completed
+search selected **3e-4 at epoch 3 for both modes**. The original models and their test
+results are the final selections. The [search records](reports/windows_4090_learning_rate_search/README.md) include configs, environments, losses, report plots, and the interrupted attempt.
+
+| Mode | 1e-4 | 3e-4 | 5e-4 |
+| --- | ---: | ---: | ---: |
+| Answer-agnostic | 1.816060 | **1.800750** | 1.811221 |
+| Answer-aware | 1.552728 | **1.530825** | 1.535676 |
+
+| Windows baseline | Selected epoch | Validation loss | Run record | Report figure |
+| --- | ---: | ---: | --- | --- |
+| Answer-agnostic | 3 | 1.800750 | [run record](reports/windows_4090_answer_agnostic_records/README.md) | [PDF](reports/windows_4090_answer_agnostic_records/figures/windows_4090_answer_agnostic_loss.pdf) |
+| Answer-aware | 3 | 1.530825 | [run record](reports/windows_4090_answer_aware_records/README.md) | [PDF](reports/windows_4090_answer_aware_records/figures/windows_4090_answer_aware_loss.pdf) |
+
+![Answer-agnostic training loss and three epoch-end validation points](reports/windows_4090_answer_agnostic_records/figures/windows_4090_answer_agnostic_loss.png)
+
+![Answer-aware training loss and three epoch-end validation points](reports/windows_4090_answer_aware_records/figures/windows_4090_answer_aware_loss.png)
 
 ## Evaluation and results
 
@@ -115,24 +189,45 @@ Metrics compare each generated question with that example's single reference que
 alternative valid questions may score poorly. Supplement overlap metrics with human
 judgments of relevance, answerability and grammar.
 
-Human evaluation follows [`reports/qualitative/protocol.md`](reports/qualitative/protocol.md):
-both models are scored blind (outputs shown as A/B) on 50 test examples frozen in advance in
-`reports/qualitative/sample_manifest.json`, using `python -m qg.evaluation.qualitative`.
+| Selected Windows model | BLEU-4 (0–100) | ROUGE-L F1 (0–1) | METEOR (0–1) |
+| --- | ---: | ---: | ---: |
+| Answer-agnostic | 7.6026 | 0.260340 | 0.260781 |
+| Answer-aware | 21.5274 | 0.473881 | 0.480196 |
 
-Result tables and `reports/results.csv` are generated from the run records with
-`python -m qg.evaluation.results` (see `reports/README.md`); the report's loss figure comes
-from `python -m qg.evaluation.report_figures`.
+Both rows cover 10,535 test IDs using batch size 8, four beams, and deterministic
+decoding. The answer-aware baseline scored higher on all three reference-overlap
+metrics when given the dataset answer. The [results CSV](reports/results.csv) records
+the measured scores. The run records' hand-picked examples are preliminary. The
+report's qualitative examples come from the separate blinded evaluation.
 
-**Results pending.** Fill `reports/results.csv` from real outputs. Add one successful and
-one unsuccessful actual test example in `reports/qualitative_examples.md`, then summarize
-both here. Discuss whether answer conditioning helps and explain observed failures.
+Human evaluation follows the [blinded protocol](reports/qualitative/protocol.md).
+Both models are scored as A/B on the same
+[50 frozen test examples](reports/qualitative/sample_manifest.json).
+After preparing the test split, create the scoring sheet from the archived Windows
+predictions used for the results above:
+
+```bash
+python -m qg.evaluation.qualitative prepare \
+  --agnostic reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test.jsonl \
+  --aware reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test.jsonl
+```
+
+Score the sheet before opening the separate blind key. Follow the protocol for
+unblinding and summarizing. Keep the hand-picked run examples separate from the
+examples drawn from the scored sample.
+
+The report's tables of tuning and human-evaluation results are generated from these run
+records with `python -m qg.evaluation.results`, and its combined loss figure with
+`python -m qg.evaluation.report_figures` (see `reports/README.md`).
 
 ## Ethics and limitations
 
 Generated questions may be misleading, unanswerable or factually wrong; a teacher should
 review them before assessment use. Wikipedia coverage and English-only training limit
-representativeness. Do not use scores as a proxy for pedagogical value. Avoid committing
-private student data, secrets, model checkpoints or entire downloaded datasets.
+representativeness. Do not use scores as a proxy for pedagogical value. Keep private
+student data, secrets, model weights, and full downloaded datasets out of Git. The
+reviewed prediction files contain evaluation evidence and live in the run records
+under `reports/`.
 
 ## Team and structure
 

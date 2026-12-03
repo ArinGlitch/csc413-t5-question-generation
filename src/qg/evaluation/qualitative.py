@@ -208,7 +208,7 @@ def check_predictions(rows, mode, references, needed_ids, pilot, allow_partial, 
         if row.get("mode") != mode:
             raise ValueError(f"{path}: row {example_id!r} has mode {row.get('mode')!r}, "
                              f"expected {mode!r}")
-        if "reference" in row and row["reference"] != references[example_id]["question"]:
+        if row.get("reference") != references[example_id]["question"]:
             raise ValueError(f"{path}: reference for {example_id!r} differs from the split")
         if not isinstance(row.get("prediction"), str):
             raise ValueError(f"{path}: row {example_id!r} has no string prediction")
@@ -218,21 +218,30 @@ def check_predictions(rows, mode, references, needed_ids, pilot, allow_partial, 
     return {i: index[i]["prediction"] for i in needed_ids}
 
 
-def compare_meta(paths):
+def compare_meta(paths, *, pilot=False):
     """Check that both runs were decoded the same way, using generate.py's .meta.json files."""
     metas = {}
     for mode, path in paths.items():
         meta_path = Path(str(path) + ".meta.json")
         if not meta_path.exists():
-            return [f"No {meta_path.name}; decoding settings could not be compared"]
+            message = f"No {meta_path}; decoding settings could not be compared"
+            if pilot:
+                return [message]
+            raise ValueError(message)
         metas[mode] = json.loads(meta_path.read_text())
-    fields = dict(num_beams=lambda m: m["cli"].get("num_beams"),
-                  input_file=lambda m: Path(m["cli"].get("input", "")).name,
-                  model_name=lambda m: m["config"].get("model_name"),
-                  max_source_length=lambda m: m["config"].get("max_source_length"),
-                  max_target_length=lambda m: m["config"].get("max_target_length"))
-    mismatched = {k: {mode: f(m) for mode, m in metas.items()} for k, f in fields.items()
-                  if len({json.dumps(f(m)) for m in metas.values()}) > 1}
+    fields = dict(num_beams=lambda m: m.get("cli", {}).get("num_beams"),
+                  input_file=lambda m: Path(m.get("cli", {}).get("input") or "").name,
+                  model_name=lambda m: m.get("config", {}).get("model_name"),
+                  max_source_length=lambda m: m.get("config", {}).get("max_source_length"),
+                  max_target_length=lambda m: m.get("config", {}).get("max_target_length"))
+    settings = {mode: {key: read(meta) for key, read in fields.items()}
+                for mode, meta in metas.items()}
+    for mode, values in settings.items():
+        missing = [key for key, value in values.items() if value is None or value == ""]
+        if missing:
+            raise ValueError(f"{paths[mode]}.meta.json is missing settings: {', '.join(missing)}")
+    mismatched = {key: {mode: values[key] for mode, values in settings.items()}
+                  for key in fields if len({values[key] for values in settings.values()}) > 1}
     if mismatched:
         raise ValueError(f"Runs are not comparable; settings differ: {mismatched}")
     for mode, meta in metas.items():
@@ -270,7 +279,7 @@ def cmd_prepare(args):
     preds = {mode: check_predictions(read_jsonl(path), mode, references, set(ids), args.pilot,
                                      partial, path)
              for mode, path in paths.items()}
-    notes = compare_meta(paths)
+    notes = compare_meta(paths, pilot=args.pilot)
     for note in notes:
         print("WARNING:", note)
     blind_seed = args.blind_seed if args.blind_seed is not None else secrets.randbits(32)
@@ -285,7 +294,9 @@ def cmd_prepare(args):
                           question_A=by_label["A"], question_B=by_label["B"],
                           reference_question=ref["question"]))
         items.append(dict(item=item, example_id=example_id, answer_agnostic_label=agnostic_label,
-                          question_A=by_label["A"], question_B=by_label["B"]))
+                          question_A=by_label["A"], question_B=by_label["B"],
+                          passage=ref["context"], target_answer=ref["answer"],
+                          reference_question=ref["question"]))
         view.append(f"## Item {item} (`{example_id}`)\n\n**Passage.** {ref['context']}\n\n"
                     f"**Target answer.** {ref['answer']}\n\n"
                     f"**Question A.** {by_label['A']}\n\n**Question B.** {by_label['B']}\n\n"
@@ -327,8 +338,9 @@ def validate_sheet(rows, key):
         if expected is None:
             continue
         where = f"item {item}"
-        for field in ("example_id", "question_A", "question_B"):
-            if row.get(field, "").strip() != str(expected[field]).strip():
+        for field in ("example_id", "question_A", "question_B", "passage",
+                      "target_answer", "reference_question"):
+            if field in expected and (row.get(field) or "").strip() != str(expected[field]).strip():
                 errors.append(f"{where}: {field} was changed after the sheet was prepared")
         for label in LABELS:
             scores = {}

@@ -1,1 +1,3 @@
 run,mode,seed,bleu_0_100,rougeL_0_1,meteor_0_1,notes
+windows_4090_answer_agnostic,answer_agnostic,42,7.602609562462373,0.26034040499572325,0.260781183927872,Selected 3e-4 by validation; original checkpoint; 10535 shared test examples
+windows_4090_answer_aware,answer_aware,42,21.527383961438613,0.4738813872363365,0.4801955808585223,Selected 3e-4 by validation; original checkpoint; 10535 shared test examples

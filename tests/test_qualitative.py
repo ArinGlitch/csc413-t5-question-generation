@@ -42,6 +42,10 @@ class Workspace:
         for mode, rows in (("answer_agnostic", agnostic), ("answer_aware", aware)):
             paths[mode] = self.dir / f"{mode}.jsonl"
             write_jsonl(paths[mode], rows if rows is not None else predictions(self.rows, mode))
+            meta = dict(cli=dict(num_beams=4, input=str(self.split_path)),
+                        config=dict(mode=mode, model_name="google-t5/t5-small",
+                                    max_source_length=512, max_target_length=64))
+            Path(str(paths[mode]) + ".meta.json").write_text(json.dumps(meta))
         return paths
 
     def prepare(self, paths, *extra):
@@ -126,7 +130,8 @@ class PrepareTests(unittest.TestCase):
         bad_cases = [good + good[:1], good[1:],
                      good + [dict(good[0], id="not_in_split")],
                      predictions(self.ws.rows, "answer_aware"),
-                     [dict(good[0], reference="Changed?")] + good[1:]]
+                     [dict(good[0], reference="Changed?")] + good[1:],
+                     [{k: v for k, v in good[0].items() if k != "reference"}] + good[1:]]
         for case in bad_cases:
             with self.subTest(case=len(case)), self.assertRaises(SystemExit):
                 self.ws.prepare(self.ws.write_predictions(agnostic=case))
@@ -159,6 +164,18 @@ class PrepareTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.ws.prepare(paths)
 
+    def test_real_evaluation_requires_complete_decoding_metadata(self):
+        paths = self.ws.write_predictions()
+        meta_path = Path(str(paths["answer_aware"]) + ".meta.json")
+        complete = json.loads(meta_path.read_text())
+        meta_path.unlink()
+        with self.assertRaisesRegex(SystemExit, "decoding settings could not be compared"):
+            self.ws.prepare(paths)
+        del complete["cli"]["num_beams"]
+        meta_path.write_text(json.dumps(complete))
+        with self.assertRaisesRegex(SystemExit, "missing settings: num_beams"):
+            self.ws.prepare(paths)
+
     def test_existing_sheet_is_not_overwritten(self):
         paths = self.ws.write_predictions()
         self.ws.prepare(paths)
@@ -189,7 +206,10 @@ class UnblindAndSummaryTests(unittest.TestCase):
                  lambda r: r.update(B_failure_tags="other"),
                  lambda r: r.update(preference_A_B_tie_neither="aware"),
                  lambda r: r.update(review_date="12/04/2026"),
-                 lambda r: r.update(question_A="Edited?")]
+                 lambda r: r.update(question_A="Edited?"),
+                 lambda r: r.update(passage="Edited passage"),
+                 lambda r: r.update(target_answer="Edited answer"),
+                 lambda r: r.update(reference_question="Edited reference?")]
         for edit in edits:
             with self.subTest():
                 fill_sheet(self.sheet, edit)
