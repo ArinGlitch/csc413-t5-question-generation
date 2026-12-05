@@ -1,0 +1,122 @@
+% Results section (rubric: Results 4 marks; Results + Discussion ~2-3 pages).
+% Assembled by Urja. Subsections and owners:
+%   Training curves                 this file   (figure from figures/loss_curves.pdf)
+%   Quantitative results            Andy        (sections/results_quantitative.tex)
+%   Human evaluation and examples   Urja        (this file; table from tables/qualitative.tex)
+% Generated inputs, never edited by hand:
+%   figures/loss_curves.pdf  <- python -m qg.evaluation.report_figures (final log_history.json)
+%   tables/qualitative.tex   <- python -m qg.evaluation.results (after `qualitative summarize`)
+%   tables/tuning.tex        <- same command; available to the Model section if wanted
+% Numbers in the training paragraph come from the final runs' log_history.json
+% (reports/tables/results.md, "Validation loss at the end of each epoch").
+\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Training}
+\label{sec:training-curves}
+
+Figure~\ref{fig:loss} shows the training and validation loss of the two selected runs
+(learning rate $3\times10^{-4}$, Section~\ref{sec:model}). For both models the validation loss
+falls after every epoch, from 1.844 to 1.816 to 1.801 for the answer-agnostic model and from
+1.569 to 1.540 to 1.531 for the answer-aware model, so neither run had started to overfit
+when training stopped after three epochs. The improvements shrink with each epoch, and by the
+third epoch the smoothed training loss is close to the validation loss. The answer-aware
+model reaches a lower loss throughout: knowing the answer removes much of the uncertainty
+about which question the reference asks.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/loss_curves.pdf}
+  \caption{Training and validation loss of the selected answer-agnostic (left) and
+    answer-aware (right) runs. Training loss is logged every 10 optimizer steps (light) and
+    shown with a centred moving average over 50 logged points, i.e.\ 500 steps (dark).
+    Validation loss is measured at the end of each epoch (markers).}
+  \label{fig:loss}
+\end{figure}
+
+\IfFileExists{sections/results_quantitative.tex}{\input{sections/results_quantitative}}{%
+  \subsection{Quantitative results}\label{sec:quant}
+  \todo{sections/results_quantitative.tex (Andy, PR \#5)}}
+
+\subsection{Human evaluation}
+\label{sec:qualitative}
+
+Because the reference-overlap metrics compare each question with a single reference, we also
+rated a sample of outputs by hand. Before looking at any test outputs, we drew 50 test examples
+at random (seed 42), at most one per passage, covering 29 of the 48 test articles. For each
+example, the two models' questions were shown as A and B in a random order, so the rater did
+not know which model wrote which. Each question was scored against the passage alone on a
+0--2 scale for \emph{relevance}, \emph{answerability} and \emph{grammar}. The rater also
+recorded whether the given target answer would answer it, which question they would rather
+give an instructor, and failure tags from a fixed list. The rubric was piloted on eight
+validation examples and frozen before the test outputs were seen. One team member (Urja)
+rated all 50 examples without opening the key that maps A and B to the models.
+
+\IfFileExists{tables/qualitative.tex}{\input{tables/qualitative}}{}
+
+Table~\ref{tab:qualitative} shows that the two models write equally many good questions:
+38 of the 50 questions from each scored 2 on relevance, answerability and grammar. The
+answer-aware model is slightly ahead on relevance (47 vs.\ 44 questions scored 2) and
+answerability (42 vs.\ 39), and slightly behind on grammar (43 vs.\ 45). The clear difference
+is what the questions ask for. Of the answer-aware questions, 42 ask for the given answer,
+against 5 answer-agnostic ones. The answer-agnostic model usually asks about another fact in
+the same passage; 39 of its questions were tagged as valid alternatives to the reference.
+Even with the answer in its input, the answer-aware model asked for something else 8 times.
+
+The rater preferred the answer-aware question in 37 examples and the answer-agnostic one in
+10, with 3 ties (two-sided sign test on the 47 decisive preferences, $p < 0.001$). Preference
+followed quality first: in each of the 16 examples where only one of the two questions scored
+2 on every criterion, that question was preferred. When both did (30 examples), the
+answer-aware question was preferred 27 times and the other 3 were ties, so the remaining
+preference reflects asking for the intended answer, not a better-formed question.
+
+The failures differ in kind. Only the answer-agnostic model wrote questions the passage
+cannot answer (3, all scored 0 on answerability). The answer-aware model wrote none, but 2
+of its questions presuppose something the passage does not say, against 1 answer-agnostic
+question. Ambiguity was the most common remaining problem for both models (8 answer-agnostic
+and 7 answer-aware questions), followed by awkward wording (4 and 6).
+
+\subsection{Examples}
+\label{sec:examples}
+
+Table~\ref{tab:examples} shows one success and one failure from the rated sample. We chose
+them to illustrate the patterns above, so they are not a representative sample. In the first
+example both questions scored 2 on every criterion. The answer-aware question asks for the
+given answer in different words from the reference, so its sentence-level BLEU against the
+reference is only 5.5, close to the 4.4 of the answer-agnostic question, which asks for the
+year instead. In the second example the answer-aware model reverses a relation in the
+passage: the passage puts the crust and the lithosphere together on top of the mantle, but
+the question asks what lies on top of the lithosphere. It was rated 1 for relevance and
+answerability and tagged as unsupported, and the answer-agnostic question was preferred.
+
+\begin{table}[t]
+  \caption{One successful and one unsuccessful example from the 50 rated test examples
+    (passages shortened). Ratings are relevance / answerability / grammar on the 0--2 scale.}
+  \label{tab:examples}
+  \centering
+  \small
+  \begin{tabular}{@{}p{0.16\linewidth}p{0.78\linewidth}@{}}
+    \toprule
+    \multicolumn{2}{@{}l}{\textbf{Success} (test ID 56f7fde8a6d7ea1400e17368)} \\
+    Passage & \ldots{} In 1516, Johann Tetzel \ldots{} was sent to Germany by the Roman
+      Catholic Church to sell indulgences to raise money to \emph{rebuild St.\ Peter's
+      Basilica} in Rome. \ldots{} \\
+    Reference & Why was Tetzel seeking money in Germany? \\
+    Answer-agnostic & In what year was Johann Tetzel sent to Germany to sell indulgences?
+      \hfill 2/2/2, other target \\
+    Answer-aware & What did Tetzel sell indulgences to raise money for?
+      \hfill 2/2/2, preferred \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Failure} (test ID 57266193dd62a815002e832b)} \\
+    Passage & \ldots{} These advances led to the development of a layered model of the Earth,
+      with a \emph{crust} and lithosphere on top, the mantle below \ldots{} \\
+    Reference & In the layered model of the Earth, the outermost layer is what? \\
+    Answer-agnostic & What are seismologists able to use in reverse to image the interior
+      of the Earth? \hfill 2/2/2, preferred \\
+    Answer-aware & What part of the earth is on top of the lithosphere?
+      \hfill 1/1/2, unsupported \\
+    \bottomrule
+  \end{tabular}
+\end{table}

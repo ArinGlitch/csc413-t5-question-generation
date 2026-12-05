@@ -1,0 +1,36 @@
+{
+  "generated": "2026-12-03",
+  "manifest": "reports/results_sources.json",
+  "notes": [],
+  "files": {
+    "data/processed/test.jsonl": "775fc9e3326cb50ce59e97503a1ad745f59a47aa124bed54d43cffbad056d56e",
+    "reports/windows_4090_answer_agnostic_records/training/run_config.json": "547da14c9e082adcd4053f3dcb1069ece138f8188b11717b17e6a128d6a98672",
+    "reports/windows_4090_answer_agnostic_records/training/provenance.json": "d38165d29f3f907edebe21396eadeabcf5b41d668fae7f13643ceee4214168d0",
+    "reports/windows_4090_answer_agnostic_records/training/log_history.json": "b63c8e2b8045c614d768e5bcff7e7b407ecd051ff3451055c210853373c8ef7e",
+    "reports/windows_4090_answer_agnostic_records/training/validation_metrics.json": "63be9671bce241050b152cdb73e889ec01370fb8e19c376b289f1fee9f79ed25",
+    "reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test_metrics.json": "e022d905440180c4ae385c1c77345d932429de0ddb437bec79ce0225d9258a14",
+    "reports/windows_4090_answer_aware_records/training/run_config.json": "510d184e321e584c133a4502c6e9229863371fd186dcec066d5dbd9200993f9c",
+    "reports/windows_4090_answer_aware_records/training/provenance.json": "e956a9106aa68bc71bf363a22793b28dea28566d4250826b09e369a2496c34c5",
+    "reports/windows_4090_answer_aware_records/training/log_history.json": "62fa717cce22712c0090109a18498b673524cf2a8026805aca7722709d790a80",
+    "reports/windows_4090_answer_aware_records/training/validation_metrics.json": "1aab5391f0ff142dd4086ab8cae3c318a33d2c321f587df12af12693ed8130cf",
+    "reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test_metrics.json": "f43ccac50c5a6e5c8146b1548bff7e6bc14c25f9606e6075b3e9376b1ac35f6b",
+    "reports/windows_4090_learning_rate_search/trials/answer_agnostic_lr_1e-4/run_config.json": "eff67854bcfd79af77d95deb0ff56f0ed1afe39c98f38a6a26e45620e763ea4a",
+    "reports/windows_4090_learning_rate_search/trials/answer_agnostic_lr_1e-4/log_history.json": "df75e4a3b98c6050db26ae88bb54e089d814e8c8293cfd9871ac78efdec69efa",
+    "reports/windows_4090_learning_rate_search/trials/answer_agnostic_lr_5e-4/run_config.json": "d54a38a42c2333de26641105f722d961b4309dc2d0bddd441aa78946937fce65",
+    "reports/windows_4090_learning_rate_search/trials/answer_agnostic_lr_5e-4/log_history.json": "8fb225a2e93f4649f70c4629e85f086b94d85ef6a3e0e8c91f1098d4b5d7bd59",
+    "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_1e-4/run_config.json": "ffaaebba33031b87806db661bab6ea4f788aedd6d43bea3299f4691caef23da0",
+    "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_1e-4/log_history.json": "1c1649534b2aba065b50a9a68cd8088c47988ef388e634b7b9e2a73d210ac5dd",
+    "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_5e-4/run_config.json": "07db6496608a626d57f778bcd87db59ad6d4ecb968733bda8804aae3e130b861",
+    "reports/windows_4090_learning_rate_search/trials/answer_aware_lr_5e-4/log_history.json": "312a4236c14cc05bc979f12db634f04f0892f00f70c1276af54a1a593908eb6c",
+    "reports/qualitative/summary.json": "5e0017d84e21673e65ac17d2cb114a054ef41599c38fa862fe8b406e38c30f82",
+    "reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test.jsonl": "0a3fdcf9ab2849524105f2c9d8b82b8f1a7471d98a199c58776467d5170e0bf7",
+    "reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test.jsonl": "5cf3cb5539c02ff135e7be2a069551f25e37656482338941a63309a67a98f93d"
+  },
+  "outputs": [
+    "reports/tables/results.tex",
+    "reports/tables/results.md",
+    "reports/tables/question_types.tex",
+    "reports/tables/tuning.tex",
+    "reports/tables/qualitative.tex"
+  ]
+}

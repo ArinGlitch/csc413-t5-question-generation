@@ -25,8 +25,29 @@ Do not describe planned runs as completed experiments. Copy real parameter count
 - [ ] Complete exactly 8 main pages in the official NeurIPS template.
 - [ ] Submit report and root `github.txt` by December 8, 2026.
 
-## Drafted sections
+## Building the report
 
-- `sections/data.tex`: Data section; numbers come from `data_stats.json`.
-- `sections/abstract.tex`: Abstract; the data facts are final, and the result sentences are
-  marked `\todo{}` until real results exist.
+`main.tex` is the full paper. It inputs each file in `sections/` (a missing section shows as a
+red TODO placeholder, so the document always compiles), the tables in `tables/`, the figures in
+`../figures/`, and `references.bib`. LaTeX is not needed locally:
+
+1. `python scripts/bundle_report.py` writes `reports/report_bundle.zip` (main file, sections,
+   tables, figures and bibliography in the layout `main.tex` expects).
+2. On Overleaf, start from the official NeurIPS 2026 template, upload the zip's contents, keep
+   the template's `neurips_2026.sty`, and compile `main.tex` with pdfLaTeX + BibTeX.
+3. Search the PDF for "TODO" before submitting; every `\todo{}` must be gone.
+
+Section owners and status are in [`submission_checklist.md`](submission_checklist.md).
+Add new citations to `references.bib` (one shared file for all sections).
+
+## Generated tables and figures
+
+`python -m qg.evaluation.results` reads the files listed in `results_sources.json` and writes
+`tables/` (results, tuning, question types and human-evaluation tables, in LaTeX and Markdown,
+plus `tables/sources.json` with the SHA-256 of every input); `--csv reports/results.csv` also
+rewrites the CSV. `python -m qg.evaluation.report_figures` draws `figures/loss_curves.pdf` from
+the final runs' `log_history.json`. Rerun them instead of editing the outputs by hand.
+
+See [`submission_checklist.md`](submission_checklist.md) for the course README requirements,
+the section status, the runbook once the final runs are chosen, and where each kind of claim
+must come from.

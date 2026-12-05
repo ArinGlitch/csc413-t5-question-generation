@@ -1,0 +1,41 @@
+% Introduction (rubric: 4 marks; ~1.5 pages with the abstract). Revised from the proposal
+% (4/4) by Urja for the team to edit: planned work is now described as done, with findings.
+
+\section{Introduction}
+\label{sec:introduction}
+
+Instructors need fresh practice questions that reflect their course material. For students
+studying on their own, such questions are a way to check understanding and find topics to
+review, and self-testing improves long-term retention~\citep{roediger2006test}. Writing them
+takes time, however: the instructor has to identify the key concepts and phrase a suitable
+question for each, and questions reused across course offerings tend to circulate among
+students. A system that drafts questions for the instructor to review could support
+independent study while reducing this preparation work.
+
+We study the core of such a system, \emph{question generation}: given a text passage, a
+model writes a natural-language question that the passage answers. We fine-tune
+T5-small~\citep{raffel2020exploring}, a pretrained encoder--decoder Transformer, on the
+Stanford Question Answering Dataset (SQuAD) 1.1~\citep{rajpurkar2016squad}, whose
+human-written questions serve as targets. We compare two independently fine-tuned
+configurations of the same architecture. The \emph{answer-agnostic} model receives only the
+passage, matching our intended use, where instructors should not have to choose answers in
+advance. The \emph{answer-aware} model also receives a target answer from the passage. The
+comparison asks whether this extra guidance improves the questions enough to justify the
+effort of selecting answers.
+
+Because a passage supports many valid questions, overlap with a single reference question
+cannot settle this on its own. We therefore evaluate in three ways: standard reference
+metrics (BLEU, ROUGE-L and METEOR) on the full test set; the same metrics with every question
+on the passage as a reference; and a blinded human rating of 50 test examples for relevance,
+answerability and grammar. Our contributions are:
+\begin{itemize}
+  \item a controlled comparison of answer-agnostic and answer-aware question generation with
+    the same model, data, article-level splits and learning-rate search;
+  \item evidence that the answer-aware model's large lead on single-reference metrics (13.9
+    BLEU) comes mainly from asking about the reference's fact: the gap falls to 2.0 BLEU with
+    all references, and human ratings find equally many acceptable questions (38 of 50 each),
+    with the answer-aware question preferred because it targets the intended answer; and
+  \item an analysis of what both models get wrong, including copying from the passage, few
+    explanation questions, and unanswerable or unsupported questions, with implications for
+    using them as drafting aids.
+\end{itemize}
