@@ -1,6 +1,9 @@
 # Study Question Generation with T5
 
-UTM CSC413 four-person project comparing independently fine-tuned **T5-small** models:
+UTM CSC413 four-person project. Practice questions help students check their understanding,
+but writing them takes instructors time. We fine-tune T5-small, a pretrained encoder–decoder
+Transformer, to draft a question from a text passage for an instructor to review, and compare
+two independently fine-tuned **T5-small** models:
 
 - **Answer-agnostic baseline:** `generate question: context: [passage]`
 - **Answer-aware:** `generate question: answer: [answer] context: [passage]`
@@ -97,6 +100,10 @@ flowchart LR
   B --> O[Generated question]
 ```
 
+Detailed forward pass (also Figure 3 of the report):
+
+![T5-small encoder-decoder used for both models](figures/model_architecture.png)
+
 Both runs start from `google-t5/t5-small` independently. Each has **60,506,624
 trainable parameters**, measured with the trainer's parameter count in each run's
 `provenance.json`.
@@ -128,6 +135,15 @@ Final splits: 79,052 train / 8,372 validation / 10,535 test examples from 398 / 
 articles. `python -m qg.data.stats` recomputes the dataset statistics and truncation audit
 into `reports/data_stats.json` and draws `figures/data_word_lengths.pdf` and
 `figures/data_token_lengths.pdf`; cite numbers from that file.
+
+Summary statistics of the training split (`reports/data_stats.json`):
+
+- Passages average 116.7 words (median 107, max 653); questions 10.1 words (median 10);
+  answers have a median of 2 words, and 75.0% have at most 3.
+- Each passage has 4.65 questions on average (max 24), so one input has several valid targets.
+- Question types: 58.0% "what", 10.8% "who", 10.6% "how", 6.8% "which", 6.5% "when",
+  4.2% "where", 1.4% "why".
+- 64.5% of a question's words also appear in its passage.
 
 Both modes use identical splits. The answer-agnostic mode is the baseline for testing the
 value of explicit answer conditioning. A passage may have multiple target questions,
@@ -221,6 +237,18 @@ every question on the passage counts as a reference, the BLEU gap falls from 13.
 question asks about rather than its quality. Full records:
 [`records.csv`](reports/qualitative/records.csv), [`summary.json`](reports/qualitative/summary.json).
 
+### Is the performance reasonable?
+
+Yes, for a 60M-parameter model trained for three epochs. Validation loss fell after every
+epoch with no sign of overfitting (see the curves above). In the blind rating, 38 of 50
+questions from each model (76%; 95% Wilson interval 63–86%) were fully acceptable, and only
+3 answer-agnostic and 2 answer-aware questions were wrong about the passage or unanswerable;
+the rest of the rejected ones were ambiguous or awkward. The answer-agnostic model's low
+single-reference BLEU (7.6) is mostly a property of the metric: it asks one question per
+passage while the passage has 5.1 reference questions, and with all of them as references it
+scores 27.4 BLEU against the answer-aware model's 29.3. The main weakness is variety: both
+models mostly ask recall questions and rarely ask "why", like SQuAD itself.
+
 ### One successful and one unsuccessful test example
 
 Both are from the rated sample; full passages, scores and tags are in
@@ -253,7 +281,13 @@ records with `python -m qg.evaluation.results`, and its combined loss figure wit
 ## Ethics and limitations
 
 Generated questions may be misleading, unanswerable or factually wrong; a teacher should
-review them before assessment use. Wikipedia coverage and English-only training limit
+review them before assessment use. In the blind rating, 3 of 50 answer-agnostic questions had
+no answer in the passage and 3 of the 100 rated questions assumed something it does not say.
+
+Limitations: each automatic score uses one reference question; the human rating covers 50
+examples with one rater; the answer-aware model is given the gold answer, so its results are
+an upper bound for real use; each model was trained once (one seed) with a three-value
+learning-rate search; and we did not test on real course material. Wikipedia coverage and English-only training limit
 representativeness. Do not use scores as a proxy for pedagogical value. Keep private
 student data, secrets, model weights, and full downloaded datasets out of Git. The
 reviewed prediction files contain evaluation evidence and live in the run records

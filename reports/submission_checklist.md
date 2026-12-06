@@ -20,7 +20,7 @@ not a person to blame.
 | 10 | Hyperparameter-tuning method | Training and tuning | Done (learning rate 1e-4 / 3e-4 / 5e-4, validation only) | – |
 | 11 | Quantitative measures | Evaluation and results | Done (metric definitions) | – |
 | 12 | Quantitative and qualitative results | Evaluation and results | Done (human evaluation of 50 examples) | – |
-| 13 | Justification of reasonable performance / hypothesis for poor performance | Evaluation and results; report Discussion | Done (report Discussion; README summary) | – |
+| 13 | Justification of reasonable performance | Evaluation and results ("Is the performance reasonable?") | Done | – |n and results; report Discussion | Done (report Discussion; README summary) | – |
 | 14 | Ethical issues and limitations | Ethics and limitations | Done | – |
 | 15 | Authors and actual work division | Team and structure | Done (team to confirm) | – |
 
