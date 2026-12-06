@@ -21,11 +21,15 @@ passage (plus the answer, in the answer-aware setting) becomes the input.
 
 We keep the first annotated answer for each question and drop examples with an empty
 question or answer. We also removed examples where the same question is repeated on the same
-passage. 175 training and 35 test examples were dropped for this reason. 
+passage, which dropped 175 training and 35 test examples. A few answers are the literal
+strings ``None'' or ``null''. Common loaders read these as missing values, but they are real
+answers, so we keep them.
 
 We set 44 of the 442 training articles (10\%, seed 42) as a validation set for tuning and
 checkpoint selection. Splitting by article rather than by passage keeps passages that share a
 topic, named entities and phrasing in the same split, which would otherwise cause data leakage.
+After splitting, we checked that no two splits share an article, a passage or a
+passage--question pair; all of these counts were zero.
 
 \begin{table}[t]
   \caption{Examples, articles and passages per split after cleaning. Train and validation sets are
@@ -46,7 +50,7 @@ topic, named entities and phrasing in the same split, which would otherwise caus
 \subsection{Statistics of the training set}
 
 Passages average 116.7 words (median 107, maximum 653) and questions 10.1 words (median 10).
-Answers were also found to be very short. The median answer length is two words long and 75.0\% of answers are at most three. Each passage has 4.65 questions on average
+Answers are short: the median is two words, and 75.0\% have at most three. Each passage has 4.65 questions on average
 (maximum 24), so the answer-agnostic model sees the same input with
 several correct targets but is scored against only one. This is why we pair BLEU, ROUGE-L and
 METEOR with human evaluation (Section~\ref{sec:qualitative}). Of the questions, 58.0\% are

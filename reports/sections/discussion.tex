@@ -18,6 +18,13 @@ has a sentence-level BLEU of only 5.5. High overlap did not guarantee a correct 
 either. Both models copy long spans of the passage (Table~\ref{tab:quant}), and the failed
 example reuses the passage's words but flips the relation between them.
 
+\paragraph{Where each model goes wrong.} The two models make different mistakes. The
+answer-agnostic model's worst errors were questions with no answer in the passage, and because
+it writes only one question per passage, an instructor gets no alternative when that question
+is bad. The answer-aware model never wrote an unanswerable question, but forcing a question
+onto the given answer sometimes made it assume facts the passage does not state, and in 8 of
+50 cases it still asked about something else.
+
 \paragraph{Is the performance reasonable?} We think so for a 60M-parameter model trained for
 three epochs. The curves show no overfitting, and 38 of 50 questions from each model (76\%,
 95\% Wilson interval 63--86\%) could be used as they are. Only 3 answer-agnostic and 2
