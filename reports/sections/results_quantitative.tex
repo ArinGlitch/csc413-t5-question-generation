@@ -1,0 +1,74 @@
+% Quantitative results (Andy). Every number below comes from one of two generated files:
+%   reports/windows_4090_{answer_agnostic,answer_aware}_records/test/*_test_metrics.json
+%     (headline BLEU / ROUGE-L / METEOR, from `python -m qg.evaluation.evaluate`)
+%   reports/results_analysis.json
+%     (everything else, from `python -m qg.evaluation.analysis`; CPU only, about 2 minutes)
+% Citations are in reports/references.bib. The table also carries the label tab:behaviour,
+% which the Discussion refers to.
+
+\subsection{Quantitative results}
+\label{sec:quant}
+
+Both models generate one question for each of the 10,535 test examples (2,067 passages) with
+beam search (4 beams). We report corpus-level BLEU-4~\citep{papineni2002bleu} from
+SacreBLEU~\citep{post2018call}, and mean ROUGE-L F1~\citep{lin2004rouge} and
+METEOR~\citep{banerjee2005meteor}, each against the single SQuAD question for that example.
+To compare the models we use a paired bootstrap with 1,000 resamples of whole passages, since
+questions about the same passage are not independent.
+
+\begin{table}[t]
+  \caption{Test-set results. BLEU is on a 0--100 scale, ROUGE-L and METEOR on 0--1. In the
+    middle block, every SQuAD question about the same passage (5.1 on average) counts as a
+    reference. Question words follow the rule in Section~\ref{sec:data}; a copied span is a run
+    of consecutive words that also appears in the passage.}
+  \label{tab:quant}\label{tab:behaviour}
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    & SQuAD reference & Answer-agnostic & Answer-aware \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{Overlap with the example's reference question}} \\
+    BLEU    & -- & 7.60  & \textbf{21.53} \\
+    ROUGE-L & -- & 0.260 & \textbf{0.474} \\
+    METEOR  & -- & 0.261 & \textbf{0.480} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{Overlap with any question about the same passage}} \\
+    BLEU    & -- & 27.38 & 29.33 \\
+    ROUGE-L & -- & 0.504 & 0.534 \\
+    METEOR  & -- & 0.522 & 0.548 \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{Question behaviour}} \\
+    Distinct questions per passage       & 5.1    & 1.0    & 4.7    \\
+    Question word matches the reference  & --     & 47.5\% & 73.1\% \\
+    ``Which'' / ``why'' questions        & 6.6 / 1.5\% & 0.2 / 0.1\% & 1.4 / 1.6\% \\
+    Words copied from the passage        & 65.2\% & 80.2\% & 78.0\% \\
+    Copied span of 5 or more words       & 16.1\% & 59.7\% & 47.1\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{What improved.} Giving the model the answer improves all three metrics
+(Table~\ref{tab:quant}): BLEU rises by 13.9 points (95\% interval 13.3--14.4), and ROUGE-L and
+METEOR by 0.21 (intervals 0.208--0.219 and 0.213--0.225). The gain is broad: the answer-aware
+question has the higher ROUGE-L in 77.1\% of examples and the lower in 16.3\%. It improves on
+every reference question type, most for ``when'' (0.32 to 0.58 ROUGE-L) and ``where'' (0.23
+to 0.50); among the wh-words, both models score lowest on ``which''. The answer seems to tell
+the model what kind of question to ask: its question word matches the reference's in 73.1\% of
+examples, against 47.5\%.
+
+\paragraph{What the scores do not tell us.} First, a single reference is partly unfair to the
+answer-agnostic model. It gets the same input for every question about a passage, so it writes
+one question per passage while the references ask 5.1 different ones, and at most one of them
+can match. When any question about the passage counts as a reference, the gap shrinks from
+13.9 to 2.0 BLEU and from 0.21 to 0.03 ROUGE-L and METEOR. Most of the single-reference gap
+therefore measures whether a model asks about the same fact as the reference, not whether it
+writes a better question. Second, word overlap rewards copying: both models copy far more of
+the passage than the references do, so a question that copies a sentence and adds a question
+word can score well without being a good study question. Third, the metrics check neither
+correctness nor difficulty. They do not penalize a question that changes one fact of the
+passage, or the 75 answer-aware questions (0.7\%) that give away their own answer. Both
+models rarely ask ``which'', and the answer-agnostic model almost never asks ``why'', so it
+mostly tests recall of single facts. The answer-aware model asks ``why'' about as often as the
+references (1.6\% vs.\ 1.5\%) only because it is given answers that call for it. Our human
+evaluation (Section~\ref{sec:qualitative}) covers what the metrics miss.
