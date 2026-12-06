@@ -1,6 +1,6 @@
 # Submission checklist and evidence map
 
-Status as of **2026-12-03**. The final report and `github.txt` are due **2026-12-08**. Update the
+Status as of **2026-12-06**. The final report and `github.txt` are due **2026-12-08**. Update the
 status column as items are finished. "Waiting on" names the artifact an item depends on,
 not a person to blame.
 
@@ -22,7 +22,7 @@ not a person to blame.
 | 12 | Quantitative and qualitative results | Evaluation and results | Done (human evaluation of 50 examples) | – |
 | 13 | Justification of reasonable performance / hypothesis for poor performance | Evaluation and results; report Discussion | Done (report Discussion; README summary) | – |
 | 14 | Ethical issues and limitations | Ethics and limitations | Done | – |
-| 15 | Authors and actual work division | Team and structure | Planned roles only | team agreement on actual contributions |
+| 15 | Authors and actual work division | Team and structure | Done (team to confirm) | – |
 
 Repository: preprocessing and training code (done, including the Windows trainer settings),
 weights in a GitHub Release (done), no dataset files committed, `github.txt` (done).
@@ -39,26 +39,24 @@ separately regenerated all 10,535 predictions per model from the released checkp
 `reports/main.tex` assembles everything; `python scripts/bundle_report.py` zips it for
 Overleaf. A section file that does not exist yet compiles as a red placeholder.
 
-| Section | Marks | Pages (guide) | Est. now | File | Owner | Status |
-| --- | ---: | --- | --- | --- | --- | --- |
-| Abstract | 4 | ~1.5 with Intro | 0.3 | `sections/abstract.tex` | team | Drafted with results; team to review |
-| Introduction | 4 | (above) | – | `sections/introduction.tex` | team | Drafted from proposal; team to review |
-| Background and related work | 4 | ≤ 1 | – | `sections/related_work.tex` | team | Drafted from proposal; Andy to review |
-| Data | 4 | 1–1.5 | ~2.1 | `sections/data.tex` | John | Drafted; **over guideline** |
-| Model architecture + figure | 4 + 2 | ~1 | – | `sections/model.tex` | Aaryan | In progress; label it `sec:model` |
-| Results: training curves | 4 | 2–3 with Discussion | ~0.8 | `sections/results.tex` | Urja | Done |
-| Results: quantitative | (above) | (above) | ~1.8 | `sections/results_quantitative.tex` | Andy | PR #5 open |
-| Results: human evaluation + examples | (above) | (above) | – | `sections/results.tex` | Urja | Done |
-| Discussion | 4 | (above) | – | `sections/discussion.tex` | team | Drafted; team to review |
-| Limitations | 2 | ~0.5 with Ethics | 0.3 | `sections/limitations.tex` | Urja | Done |
-| Ethical considerations | 2 | (above) | 0.3 | `sections/ethics.tex` | Urja | Done |
-| Conclusion | 2 | ≤ 0.5 | – | `sections/conclusion.tex` | team | Drafted; team to review |
-| Writing revision | 4 | – | – | all | all | Apply proposal feedback (below) |
+| Section | Marks | File | Owner | Status |
+| --- | ---: | --- | --- | --- |
+| Abstract | 4 | `sections/abstract.tex` | team | Shortened 2026-12-06 |
+| Introduction | 4 | `sections/introduction.tex` | team | Shortened 2026-12-06 |
+| Background and related work | 4 | `sections/related_work.tex` | team | Shortened 2026-12-06 |
+| Data | 4 | `sections/data.tex` | John | Trimmed by John 2026-12-04; wording fixes 2026-12-06 |
+| Model architecture + figure | 4 + 2 | `sections/model.tex`, `figures/model_architecture.pdf` | Aaryan | Taken from Aaryan's compiled draft; replace with his source if he pushes it |
+| Results: training, human evaluation, examples | 4 | `sections/results.tex` | Urja | Done |
+| Results: quantitative | (above) | `sections/results_quantitative.tex` | Andy | Done (PR #5 merged into this branch) |
+| Discussion | 4 | `sections/discussion.tex` | team | Shortened 2026-12-06 |
+| Limitations | 2 | `sections/limitations.tex` | Urja | Done |
+| Ethical considerations | 2 | `sections/ethics.tex` | Urja | Done |
+| Conclusion | 2 | `sections/conclusion.tex` | team | Shortened 2026-12-06 |
 
-**Length risk:** a word-count estimate puts the finished report at about 10 pages, so roughly
-2 pages must be cut. Likely places: Data (~2.1 pages against a 1–1.5 guideline),
-the quantitative section (~1.8), and keeping Introduction + Related work at ~2 pages
-combined. Compile on Overleaf to get the real count.
+**Length:** Aaryan's compile on 2026-12-05 was about 9.8 main pages. After the 2026-12-06 cuts the
+estimate is about 7.5 to 7.8 pages; it has not been compiled yet. The course asks for exactly 8. If
+the compiled PDF is short, uncomment the word-length figure at the end of `sections/data.tex`;
+if it is long, shorten the Discussion first.
 
 Proposal feedback (the only deduction, 0.5): figure text must be about the same size as
 the body text. Data figures and `figures/loss_curves.pdf` are drawn 5.5 in wide with 9 pt

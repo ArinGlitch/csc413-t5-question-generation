@@ -261,14 +261,15 @@ under `reports/`.
 
 ## Team and structure
 
-| Member | Planned responsibilities |
+| Member | Actual contributions |
 | --- | --- |
-| Aaryan | T5 model development, training and experiment records |
-| John | SQuAD preprocessing, splits and data checks |
-| Andy | BLEU, ROUGE-L, METEOR and quantitative analysis |
-| Urja | Model debugging, qualitative evaluation and report integration |
+| Aaryan Gupta | Project setup; training and generation code; trained both T5-small models and ran the learning-rate search on the RTX 4090; run records and released weights; Model Architecture section and figure |
+| John Luc | SQuAD cleaning, article-level splits, leakage checks, truncation audit, data statistics and figures; Data section |
+| Andy Tran | Metric analysis (multi-reference scores, paired bootstrap, question types, copying); regenerated all test predictions from the released weights as a reproducibility check; Quantitative Results section |
+| Urja Sood | Blinded human-evaluation protocol, tool, pilot and scoring of the 50 test examples; review and verification of the trained models and scores; report tables, loss figure and assembly; Results (training, human evaluation, examples), Limitations and Ethics sections; first drafts of the shared sections |
+| All | Abstract, Introduction, Related Work, Discussion and Conclusion (reviewed and edited together) |
 
-Update planned responsibilities to reflect actual contributions before submission.
+The Git history and pull requests #1–#6 record who wrote what.
 
 `src/qg/data/` contains preprocessing; `src/qg/models/` training and generation;
 `src/qg/evaluation/` scoring, plotting and the blinded qualitative review; `configs/` run

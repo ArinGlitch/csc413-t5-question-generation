@@ -1,52 +1,28 @@
-% Discussion (rubric: Discussion 4 marks; shares ~2-3 pages with Results). Draft by Urja for
-% the team to edit. Interpretation only: every number is from Section~\ref{sec:results}
-% (tables/results.md, reports/results_analysis.json, reports/qualitative/summary.json).
-% Builds on Andy's "What the scores do not tell us" (sec:quant) without repeating it.
-\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Discussion (rubric: 4 marks). Every number is from Section~\ref{sec:results}.
 
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Does giving the model the answer help?} It depends on what the instructor needs.
-If they want a question about a particular fact, the answer-aware model is clearly better: 42
-of its 50 rated questions asked for the given answer, against 5 from the answer-agnostic
-model; the rater preferred its question 37 times to 10; and it leads by 13.9 BLEU on the full
-test set. If they want any good question about the passage, we found no difference: each
-model wrote 38 fully acceptable questions out of 50, and when every question on the passage
-counts as a reference the BLEU gap falls to 2.0. The two kinds of evidence agree. Most of the
-single-reference gap measures whether a model asks about the same fact as the reference, and
-the human preference for the answer-aware model comes almost entirely from targeting. When
-both questions were fully acceptable, the answer-aware one was never rated worse.
+\paragraph{Does giving the answer help?} It depends on what the instructor wants. For a
+question about a specific fact, yes: the answer-aware model asked for the given answer in 42
+of 50 cases and was preferred 37 times to 10. For any good question about the passage, we saw
+no difference. Both models wrote 38 acceptable questions, and most of the BLEU gap disappears
+when all of the passage's questions count as references. So the usual single-reference gap
+mostly measures whether a model picked the same fact as the crowdworker who wrote the
+reference.
 
-\paragraph{Where the metrics and the rater disagree.} With a single reference, the metrics
-rank the models correctly on targeting but would mislead anyone reading them as question
-quality. The answer-agnostic model scores only 7.6 BLEU, yet 39 of its 50 rated questions are
-valid questions about a different fact from the reference's. Even a fully acceptable
-question that asks for the same answer can share few words with the reference: the
-successful answer-aware example in Table~\ref{tab:examples} has a sentence-level BLEU of 5.5.
-In the other direction, high overlap does not guarantee a correct question, because both
-models copy long spans of the passage (Table~\ref{tab:behaviour}). The failed answer-aware
-example keeps the passage's words but reverses their relation.
+\paragraph{Metrics versus the rater.} Low overlap did not mean a bad question. The
+answer-agnostic model scores 7.6 BLEU, yet 39 of its 50 rated questions were valid questions
+about a different fact, and the successful answer-aware question in Table~\ref{tab:examples}
+has a sentence-level BLEU of only 5.5. High overlap did not guarantee a correct question
+either. Both models copy long spans of the passage (Table~\ref{tab:quant}), and the failed
+example reuses the passage's words but flips the relation between them.
 
-\paragraph{What each model gets wrong.} The two models fail in different ways. The
-answer-agnostic model's worst errors are questions with no answer in the passage (3 of 50).
-Because it writes one question per passage, it gives an instructor no alternatives. The
-answer-aware model never asked an unanswerable question. Its errors come from forcing a
-question onto the given answer: it presupposed facts the passage does not state twice, and it
-still asked for something else in 8 of 50 examples. Ambiguous wording is the most common
-problem for both (8 and 7 questions), for example a missing time or place, or several
-possible answers. An instructor would need to fix these before giving them to students.
-
-\paragraph{Is the performance reasonable?} For a 60-million-parameter model trained for three
-epochs, we think so. The training curves show no overfitting
-(Section~\ref{sec:training-curves}); validation loss was still falling slightly, so more
-epochs might help a little. Each model wrote fully acceptable questions for 38 of the 50
-rated examples (76\%; 95\% Wilson interval 63--86\%, one rater). As a drafting aid that an
-instructor reviews, roughly three of every four questions could be used unchanged. Of the 12
-remaining questions per model, only 3 answer-agnostic and 2 answer-aware ones were wrong about
-the passage or unanswerable; the rest were marked down mainly for ambiguity or awkward
-wording, which an instructor can fix quickly. The models are weaker at variety. They rarely
-ask ``which'' or ``why'' questions and mostly test recall of single facts
-(Section~\ref{sec:quant}), which mirrors SQuAD, where only 1.5\% of test questions start with
-``why''. Better study questions would need training data with more explanation questions,
-not only a better-trained model.
+\paragraph{Is the performance reasonable?} We think so for a 60M-parameter model trained for
+three epochs. The curves show no overfitting, and 38 of 50 questions from each model (76\%,
+95\% Wilson interval 63--86\%) could be used as they are. Only 3 answer-agnostic and 2
+answer-aware questions were wrong about the passage or unanswerable; the other rejected ones
+were mostly ambiguous or awkward, which an instructor can fix quickly. The bigger weakness is
+variety. Like SQuAD, where 1.5\% of test questions start with ``why'', both models mostly ask
+recall questions. Asking for explanations would need different training data, not just more
+training.

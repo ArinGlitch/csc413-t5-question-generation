@@ -1,27 +1,16 @@
-% Limitations (rubric: 2 marks; Limitations + Ethics ~0.5 page). Urja.
-% Sources: reports/results_analysis.json (multi-reference scores, question types),
-% reports/data_stats.json (question types, truncation), learning-rate search records,
-% reports/qualitative/protocol.md (sample size). Update the human-evaluation sentence once
-% the number of raters is final.
-\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Limitations (rubric: 2 marks).
 
 \section{Limitations}
 \label{sec:limitations}
 
-\textbf{Evaluation.} Each automatic score compares a question with one SQuAD reference, and
-Section~\ref{sec:quant} shows how much this matters: when every question on the passage counts
-as a reference, the gap between the models falls from 13.9 to 2.0 BLEU. The human evaluation
-covers only 50 examples rated by one team member, who knew the project's hypotheses although
-not which model wrote which question, and without a second rater we cannot measure agreement.
-It can reveal large differences, such as the preference for the answer-aware model, and
-common failures, but not small ones such as the gaps in grammar or answerability. \textbf{Comparison.} The answer-aware model was given the
-gold SQuAD answer. In practice an instructor or another system would have to choose the
-answer span, so its scores are an upper bound for that setting. With deterministic decoding
-the answer-agnostic model asks exactly one question per passage, and we did not measure how
-well a set of questions would cover a passage. \textbf{Data and training.} SQuAD contains
-English Wikipedia text and mostly factual questions (57.0\% of test questions start with
-``what'' and 1.5\% with ``why''), so neither model learns to ask for explanations, and we did
-not test either model on real course material. Each configuration was trained once (one seed),
-the search covered only three learning rates with a fixed three-epoch budget, and validation
-loss was still decreasing slightly at the last epoch. Finally, inputs are cut at 512 tokens,
-which removes the answer from the passage in 13 test examples (0.12\%).
+Each automatic score uses one reference question, which favours the answer-aware model
+(Section~\ref{sec:quant}). The human evaluation has 50 examples and one rater, who knew the
+project's goals but not which model wrote which question, so we cannot measure agreement and
+can only detect large differences. The answer-aware model was given the gold SQuAD answer. In
+practice someone would have to choose it, so its results are an upper bound. With beam search
+the answer-agnostic model writes exactly one question per passage, and we did not measure how
+well a set of questions covers a passage. SQuAD is English Wikipedia with mostly factual
+questions, and we did not test on real course material. Each configuration was trained once
+with one seed, the search covered three learning rates with a fixed three-epoch budget, and
+validation loss was still falling slightly at the end. Inputs are cut at 512 tokens, which
+removes the answer from the passage in 13 test examples (0.12\%).

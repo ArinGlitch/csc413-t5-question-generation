@@ -325,10 +325,8 @@ def qualitative_tex(summary, summary_path, sources_path):
     body = "\n".join(f"    {label} & {v['answer_agnostic']} & {v['answer_aware']} \\\\"
                      for label, v in qualitative_rows(summary))
     return header(sources_path, [summary_path]) + rf"""\begin{{table}}[t]
-  \caption{{Human ratings of the {n} questions from each model on a sample of {n} test
-    examples fixed before any test outputs were viewed. Each criterion is scored 0--2 and shown
-    as counts of 0 / 1 / 2. The two questions for each example were rated blind, labelled A
-    and B in random order. Preferred question: {preference_text(summary)}.}}
+  \caption{{Blind human ratings of both models' questions on {n} test examples (counts of
+    scores 0 / 1 / 2). Preferred question: {preference_text(summary)}.}}
   \label{{tab:qualitative}}
   \centering
   \begin{{tabular}}{{lcc}}

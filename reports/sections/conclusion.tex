@@ -1,23 +1,15 @@
-% Conclusion (rubric: 2 marks; at most ~0.5 page). Draft by Urja for the team to edit.
-% No new numbers: every claim is supported in Results or Discussion.
+% Conclusion (rubric: 2 marks). No new numbers.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We fine-tuned two T5-small models on SQuAD 1.1 to generate study questions, one from the
-passage alone and one from the passage and a target answer, and compared them with overlap
-metrics and a blinded human rating. Giving the model the answer makes it ask the intended
-question. This explains its large lead on single-reference BLEU, ROUGE-L and METEOR and why
-it was preferred in our rating. It did not make the questions better formed: both models
-wrote equally many fully acceptable questions, and with every question on the passage as a
-reference their scores are close. For an instructor who wants questions on chosen facts,
-supplying the answer is worth the extra step. For one who only wants a question per passage,
-the answer-agnostic model is enough, but it offers only one question per passage and cannot
-be steered. Both models copy heavily from the passage, rarely ask for explanations, and
-sometimes write unanswerable or unsupported questions, so they should draft questions for
-an instructor to review rather than replace one.
-
-Three next steps follow from our limitations: evaluate on real course material with more
-than one rater; generate several diverse questions per passage for the answer-agnostic
-setting (for example with sampling) and measure how well they cover it; and train on data
-with more ``why'' and ``how'' questions so the models can ask for explanations.
+We fine-tuned two T5-small models to write study questions, one from the passage alone and
+one from the passage plus an answer. Giving the answer makes the model ask about the intended
+fact, which explains its large lead on single-reference metrics and why our rater preferred
+it. It did not make the questions better written: both models produced the same number of
+acceptable questions, and their scores are close when all of a passage's questions count as
+references. For an instructor who wants questions about particular facts, supplying the
+answer is worth it. Either way, the models should draft questions for an instructor to
+review, not replace one. Next steps are testing on real course material with more than one
+rater, generating several questions per passage for the answer-agnostic model, and training
+with more explanation questions.
