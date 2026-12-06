@@ -9,10 +9,13 @@ takes time, and old questions get passed around between students. A model that d
 questions for an instructor to review could save some of that work.
 
 We study question generation: given a passage, write a question that the passage answers. We
-fine-tune T5-small~\citep{raffel2020exploring} on SQuAD 1.1~\citep{rajpurkar2016squad} in two
+fine-tune T5-small, the smallest Text-to-Text Transfer Transformer~\citep{raffel2020exploring},
+on the Stanford Question Answering Dataset (SQuAD 1.1)~\citep{rajpurkar2016squad} in two
 configurations with the same architecture, data and training settings. The
 \emph{answer-agnostic} model receives only the passage, which is how we picture an instructor
-using it. The \emph{answer-aware} model also receives a target answer. We want to know
+using it, and it is our baseline. The \emph{answer-aware} model also receives a target
+answer; since that is the only difference, any change in the questions comes from the answer.
+We want to know
 whether that extra input produces better questions, and whether it is worth asking someone to
 pick the answers.
 

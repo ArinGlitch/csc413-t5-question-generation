@@ -64,7 +64,9 @@ linearly, measured loss on the article-level validation split after every epoch,
 checkpoint with the lowest validation loss. For both models this was $3\times10^{-4}$ at the
 end of the third epoch (Table~\ref{tab:tuning}); the test set was not used for any of these
 choices. At test time the decoder generates autoregressively until it produces the
-end-of-sequence token or reaches 64 tokens. We decode with four-beam search and no sampling,
-so generation is deterministic and both models are decoded under identical settings.
+end-of-sequence token or reaches 64 tokens. We decode with beam search, which keeps the four most likely partial questions at each step,
+and no sampling,
+so generation is deterministic and both models are decoded under identical settings. We use
+PyTorch 2.14 and Hugging Face Transformers 4.57, and trained each model on one NVIDIA RTX 4090 Laptop GPU.
 
 \input{tables/tuning}

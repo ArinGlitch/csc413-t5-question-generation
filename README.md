@@ -8,7 +8,7 @@ two independently fine-tuned **T5-small** models:
 - **Answer-agnostic baseline:** `generate question: context: [passage]`
 - **Answer-aware:** `generate question: answer: [answer] context: [passage]`
 
-Both Windows T5-small baselines are trained and evaluated on the held-out SQuAD test split.
+Both models are trained on the same article-level splits and evaluated on the held-out SQuAD test split.
 
 ## Setup and run
 
@@ -158,7 +158,7 @@ in 13 of 10,535 examples (0.12%). The answer prefix itself is never truncated.
 
 ## Training and tuning
 
-The two Windows baselines used the same fixed settings to isolate the effect of answer
+The two models used the same fixed settings to isolate the effect of answer
 conditioning. Both ran for three epochs with initial learning rate `3e-4`, linear decay,
 per-device batch size 8, gradient accumulation 2, weight decay 0.01, and seed 42.
 The RTX 4090 Laptop GPU runs used BF16 mixed precision, TF32, pinned memory, batching
@@ -166,12 +166,12 @@ by length, and fused AdamW. The trainer selects the checkpoint with lowest valid
 loss and records the Git commit, dirty-tree flag, config, package versions, split hashes,
 parameter counts, and training metrics.
 
-The original test scores use the fixed, untuned baseline settings. The matched
-validation-only search compares `1e-4`, `3e-4`, and `5e-4` at the same three-epoch budget
-for each mode. The existing baselines supply the `3e-4` entries, and the two alternatives
-are run independently for both modes. Keep the other settings fixed, then select each
-mode's learning rate and checkpoint by minimum epoch-end validation loss. An exact tie
-keeps the baseline. This design selects a checkpoint within the three-epoch budget.
+We tuned the learning rate on the validation split only, comparing `1e-4`, `3e-4` and
+`5e-4` with the same three-epoch budget for each mode. The two original runs supply the
+`3e-4` entries, and the other two rates were trained separately for both modes with every
+other setting fixed. For each mode we kept the learning rate and checkpoint with the lowest
+epoch-end validation loss (an exact tie would have kept the original run). The test set was
+not used for any of these choices.
 
 In the Windows project environment, queue the four additional runs with
 `python -u scripts/run_windows_lr_search.py`. The script records its validation losses
@@ -184,7 +184,7 @@ results are the final selections. The [search records](reports/windows_4090_lear
 | Answer-agnostic | 1.816060 | **1.800750** | 1.811221 |
 | Answer-aware | 1.552728 | **1.530825** | 1.535676 |
 
-| Windows baseline | Selected epoch | Validation loss | Run record | Report figure |
+| Model | Selected epoch | Validation loss | Run record | Report figure |
 | --- | ---: | ---: | --- | --- |
 | Answer-agnostic | 3 | 1.800750 | [run record](reports/windows_4090_answer_agnostic_records/README.md) | [PDF](reports/windows_4090_answer_agnostic_records/figures/windows_4090_answer_agnostic_loss.pdf) |
 | Answer-aware | 3 | 1.530825 | [run record](reports/windows_4090_answer_aware_records/README.md) | [PDF](reports/windows_4090_answer_aware_records/figures/windows_4090_answer_aware_loss.pdf) |
@@ -211,7 +211,7 @@ judgments of relevance, answerability and grammar.
 | Answer-aware | 21.5274 | 0.473881 | 0.480196 |
 
 Both rows cover 10,535 test IDs using batch size 8, four beams, and deterministic
-decoding. The answer-aware baseline scored higher on all three reference-overlap
+decoding. The answer-aware model scored higher on all three reference-overlap
 metrics when given the dataset answer. The [results CSV](reports/results.csv) records
 the measured scores. The run records' hand-picked examples are preliminary. The
 report's qualitative examples come from the separate blinded evaluation.
@@ -316,8 +316,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 ## Collaboration and submission
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and teammate invitations. Public read
-access does not grant write access: invite John, Andy and Urja once their GitHub usernames
-are known. The provided course handout requires a NeurIPS report of exactly eight main
-pages (references may be extra) plus `github.txt`, due **December 8, 2026**. The December 1
-instructor-access email requirement applies only if the repository becomes private.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull-request workflow. The report
+follows the NeurIPS 2026 template with exactly eight main pages (references may run over) and
+is due **December 8, 2026**; this repository's link is submitted on Crowdmark. The repository
+is public, so no instructor-access email was needed.

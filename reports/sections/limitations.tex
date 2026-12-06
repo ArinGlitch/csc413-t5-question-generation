@@ -6,11 +6,16 @@
 Each automatic score uses one reference question, which favours the answer-aware model
 (Section~\ref{sec:quant}). The human evaluation has 50 examples and one rater, who knew the
 project's goals but not which model wrote which question, so we cannot measure agreement and
-can only detect large differences. The answer-aware model was given the gold SQuAD answer. In
-practice someone would have to choose it, so its results are an upper bound. With beam search
-the answer-agnostic model writes exactly one question per passage, and we did not measure how
-well a set of questions covers a passage. SQuAD is English Wikipedia with mostly factual
-questions, and we did not test on real course material. Each configuration was trained once
-with one seed, the search covered three learning rates with a fixed three-epoch budget, and
-validation loss was still falling slightly at the end. Inputs are cut at 512 tokens, which
-removes the answer from the passage in 13 test examples (0.12\%).
+can only detect large differences; two or three raters on a few hundred examples would fix
+both. The answer-aware model was given the gold SQuAD answer. In practice someone would have
+to choose it, so its results are an upper bound; a separate model that picks answer spans
+would show how much of the gain survives. Beam search is deterministic, so the
+answer-agnostic model writes exactly one question per passage. Sampling or diverse beam search
+could give several, but we did not test how well a set of questions covers a passage. We
+expect both models to do worse on real course material. SQuAD is short Wikipedia paragraphs
+with mostly factual ``what'' questions, so lecture notes, equations or questions that ask
+``why'' are outside what the models saw in training. Each configuration was trained once with
+one seed, the search covered three learning rates with a fixed three-epoch budget, and
+validation loss was still falling slightly at the end, so a longer run might help a little.
+Inputs are cut at 512 tokens, which removes the answer from the passage in 13 test examples
+(0.12\%); splitting long passages into windows would avoid this.

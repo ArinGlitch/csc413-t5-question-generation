@@ -1,8 +1,7 @@
 % Data section. Every number below comes from reports/data_stats.json, produced by
 % `python -m qg.data.preprocess && python -m qg.data.stats` (seed 42). Figures are drawn
 % 5.5 in wide with 9 pt text, so include them at \linewidth to keep text at body size.
-% figures/data_word_lengths.pdf is still generated but left out for space; its numbers are
-% quoted in the statistics paragraph instead.
+% The word- and token-length figures share one float so they stay together.
 % Citation keys must match the report's .bib file: rajpurkar2016squad, raffel2020exploring.
 % Needs \usepackage{booktabs} and \usepackage{graphicx} (both standard with the NeurIPS template).
 
@@ -29,7 +28,8 @@ We set 44 of the 442 training articles (10\%, seed 42) as a validation set for t
 checkpoint selection. Splitting by article rather than by passage keeps passages that share a
 topic, named entities and phrasing in the same split, which would otherwise cause data leakage.
 After splitting, we checked that no two splits share an article, a passage or a
-passage--question pair; all of these counts were zero.
+passage--question pair; all of these counts were zero. Table~\ref{tab:splits} gives the size
+of each split.
 
 \begin{table}[t]
   \caption{Examples, articles and passages per split after cleaning. Train and validation sets are
@@ -49,7 +49,8 @@ passage--question pair; all of these counts were zero.
 
 \subsection{Statistics of the training set}
 
-Passages average 116.7 words (median 107, maximum 653) and questions 10.1 words (median 10).
+Passages average 116.7 words (median 107, maximum 653) and questions 10.1 words (median 10;
+Figure~\ref{fig:word-lengths}).
 Answers are short: the median is two words, and 75.0\% have at most three. Each passage has 4.65 questions on average
 (maximum 24), so the answer-agnostic model sees the same input with
 several correct targets but is scored against only one. This is why we pair BLEU, ROUGE-L and
@@ -76,21 +77,15 @@ generation share one encoding function, so both apply the same limits.
 
 \begin{figure}[t]
   \centering
+  \includegraphics[width=\linewidth]{figures/data_word_lengths.pdf}
+  \caption{Length in words of training passages (left), questions (middle) and answers
+    (right). All three are right-skewed: 88\% of passages have 50--200 words, 83\% of
+    questions 6--14 and 75\% of answers 1--3.}
+  \label{fig:word-lengths}
+  \vspace{6pt}
   \includegraphics[width=\linewidth]{figures/data_token_lengths.pdf}
   \caption{Length in subword tokens of training inputs in the answer-agnostic (left) and
     answer-aware (middle) formats, and of target questions (right). Dashed lines mark the
     512- and 64-token limits; only 0.35\% of inputs and one target exceed them.}
   \label{fig:token-lengths}
 \end{figure}
-
-% PAGE FILLER: if the compiled main text is short of 8 pages, uncomment this figure (about
-% 0.4 page) and add "Figure~\ref{fig:word-lengths} shows these distributions." to the
-% statistics paragraph. Its numbers come from reports/data_stats.json.
-% \begin{figure}[t]
-%   \centering
-%   \includegraphics[width=\linewidth]{figures/data_word_lengths.pdf}
-%   \caption{Length in words of training passages (left), questions (middle) and answers
-%     (right). All three are right-skewed: most passages have 50--200 words, most questions
-%     6--14 and most answers 1--3.}
-%   \label{fig:word-lengths}
-% \end{figure}
