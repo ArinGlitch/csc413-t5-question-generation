@@ -19,7 +19,7 @@ questions about the same passage are not independent.
 \begin{table}[t]
   \caption{Test-set results. BLEU is on a 0--100 scale, ROUGE-L and METEOR on 0--1. In the
     middle block, every SQuAD question about the same passage (5.1 on average) counts as a
-    reference. Question words follow the rule in Section~\ref{sec:data}; a copied span is a run
+    reference. A question's type is its first question word, or ``other'' if it has none; a copied span is a run
     of consecutive words that also appears in the passage.}
   \label{tab:quant}\label{tab:behaviour}
   \centering

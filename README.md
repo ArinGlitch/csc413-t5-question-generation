@@ -44,11 +44,25 @@ are tracked as evaluation evidence. The optional trained weights are release ass
 
 ### Windows reproduction and optional inference weights
 
-To retrain both models on a CUDA-capable Windows machine, first install the project
-dependencies and run `python -m qg.data.preprocess`. Then run this in PowerShell
-from the repository root with the project environment active:
+To retrain both models on a CUDA-capable Windows machine, first install the CUDA build of
+PyTorch, because a plain `pip install` on Windows gets the CPU-only build and the BF16 training
+settings need a GPU. The recorded runs used `torch==2.14.1+cu126`
+(`reports/windows_4090_*_records/training/environment-lock.txt`):
 
 ```powershell
+pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+The check must print a `+cu126` version and `True`; if it prints `False`, update the NVIDIA
+driver or pick the wheel for your CUDA version at <https://pytorch.org/get-started/locally/>.
+Then install the project dependencies (`pip install -e .` keeps the CUDA build) and run
+`python -m qg.data.preprocess`. Finally, run this in PowerShell from the repository root with
+the project environment active:
+
+```powershell
+python -c "import torch, sys; sys.exit(0 if torch.cuda.is_available() else 1)"
+if ($LASTEXITCODE -ne 0) { throw "PyTorch cannot see a CUDA GPU; install the CUDA build first." }
 $runStamp = Get-Date -Format 'yyyyMMdd-HHmmssfff'
 New-Item -ItemType Directory -Path outputs -Force | Out-Null
 
