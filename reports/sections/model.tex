@@ -163,10 +163,10 @@ position biases account for the remaining 16,896.
 the reference SQuAD question $q = (q_1, \ldots, q_T)$ as the target. We minimize the
 token-level cross-entropy
 \begin{equation}
-  \mathcal{L}(\theta) = -\sum_{t=1}^{T} \log P_\theta(q_t \mid q_{<t}, x),
+  \mathcal{L}(\theta) = -\frac{1}{N} \sum_{(x,q) \in \mathcal{B}} \sum_{t=1}^{T} \log P_\theta(q_t \mid q_{<t}, x),
 \end{equation}
-averaged over the non-padding target tokens in each batch, where $\theta$ denotes all model
-parameters. Training uses teacher forcing: when predicting $q_t$, the decoder receives the
+where $N$ is the number of non-padding target tokens in batch $\mathcal{B}$ and $\theta$ denotes
+all model parameters. Training uses teacher forcing: when predicting $q_t$, the decoder receives the
 reference tokens $q_{<t}$ rather than its own earlier predictions. We fine-tune all parameters
 with fused AdamW (weight decay 0.01) for three epochs, using batches of 8 examples with two
 gradient-accumulation steps (16 examples per update), BF16 mixed precision with TF32, random
