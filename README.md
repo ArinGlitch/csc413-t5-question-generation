@@ -109,9 +109,19 @@ Detailed forward pass (also Figure 3 of the report):
 Both runs start from `google-t5/t5-small` independently. Each has **60,506,624
 trainable parameters**, measured with the trainer's parameter count in each run's
 `provenance.json`.
-Parameters come from shared embeddings, encoder/decoder attention projections,
-feed-forward layers, layer normalization and relative position biases; tied weights are
-counted once.
+Where they come from (six encoder and six decoder blocks, model width 512, 8 heads,
+feed-forward width 2048):
+
+| Component | Parameters |
+| --- | ---: |
+| Token embeddings (32,128 × 512), shared by the encoder input, decoder input and output projection, counted once | 16,449,536 |
+| Feed-forward layers (12 blocks × 2 × 512 × 2048) | 25,165,824 |
+| Attention projections (query, key, value and output: 6 encoder self-attention, 6 decoder self-attention, 6 decoder cross-attention) | 18,874,368 |
+| RMS normalization weights and relative position biases | 16,896 |
+| **Total** | **60,506,624** |
+
+All of them start from the pretrained checkpoint and are fine-tuned; none are trained from
+scratch.
 
 ## Data and experimental design
 
@@ -156,7 +166,7 @@ identically for both modes, with no filtering or windowing. Both training and ge
 `qg.common.encode_sources`, so they cannot drift apart. The audit found 0.35% of answer-aware
 training inputs exceed 512 tokens and the answer span is cut off in 22 of 79,052 training
 examples (0.03%); one training question exceeds 64 tokens. On test, the answer span is cut off
-in 13 of 10,535 examples (0.12%). The answer prefix itself is never truncated.
+in 13 answer-aware and 12 answer-agnostic examples of 10,535 (about 0.1%). The answer prefix itself is never truncated.
 
 ## Training and tuning
 

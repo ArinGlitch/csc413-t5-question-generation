@@ -31,8 +31,9 @@ asks.
 \subsection{Human evaluation}
 \label{sec:qualitative}
 
-To check what the metrics miss, we rated 50 test examples by hand. We drew them at random
-(seed 42, at most one per passage) before looking at any test outputs. For each example, one
+To check what the metrics miss, we rated 50 test examples by hand. They are a seeded random
+sample (seed 42, at most one per passage) that does not depend on the models' outputs, and it
+was fixed before the rater saw any of them. For each example, one
 of us (Urja) saw the passage, the target answer and the two questions, labelled A and B in a
 random order, without knowing which model wrote which. Each question got a 0--2 score for
 relevance, answerability and grammar, a yes/no for whether it asks for the target answer, and
@@ -68,7 +69,7 @@ failure. We picked them to show these patterns, so they are not a random sample.
     \toprule
     \multicolumn{2}{@{}l}{\textbf{Success} (test ID 56f7fde8a6d7ea1400e17368, answer
       \emph{rebuild St.\ Peter's Basilica})} \\
-    Passage & \ldots{} Tetzel \ldots{} was sent to Germany \ldots{} to sell indulgences to
+    Passage & In 1516, Johann Tetzel \ldots{} was sent to Germany \ldots{} to sell indulgences to
       raise money to rebuild St.\ Peter's Basilica in Rome. \\
     Reference & Why was Tetzel seeking money in Germany? \\
     Agnostic & In what year was Johann Tetzel sent to Germany to sell indulgences? \hfill 2/2/2 \\

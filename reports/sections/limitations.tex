@@ -17,5 +17,5 @@ with mostly factual ``what'' questions, so lecture notes, equations or questions
 ``why'' are outside what the models saw in training. Each configuration was trained once with
 one seed, the search covered three learning rates with a fixed three-epoch budget, and
 validation loss was still falling slightly at the end, so a longer run might help a little.
-Inputs are cut at 512 tokens, which removes the answer from the passage in 13 test examples
-(0.12\%); splitting long passages into windows would avoid this.
+Inputs are cut at 512 tokens, which removes the answer from the passage in about 0.1\% of test
+examples; splitting long passages into windows would avoid this.
