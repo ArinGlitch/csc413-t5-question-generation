@@ -1,7 +1,8 @@
-% Model architecture (rubric: 4 marks + 2 for the figure). Aaryan's section, transcribed from
-% his compiled draft (2026-12-05) with small cuts for length: the input formats now point to
-% Section~\ref{sec:data} instead of being repeated. Figure cropped from the same draft
-% (figures/model_architecture.pdf); replace both with Aaryan's sources if he pushes them.
+% Model architecture (rubric: 4 marks + 2 for the figure). Aaryan's section, from his source
+% (handoff of 2026-12-06), with small cuts for length: the input formats point to
+% Section~\ref{sec:data} instead of being repeated. The figure is his TikZ code; it needs
+% tikz with the arrows.meta, positioning, fit and backgrounds libraries (loaded in main.tex).
+% figures/model_architecture.{pdf,png} are renders of it, used by the README.
 % Numbers: run provenance.json (parameter counts), run_config.json (training settings),
 % reports/windows_4090_learning_rate_search (learning-rate search).
 
@@ -26,7 +27,118 @@ provide keys and values.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/model_architecture.pdf}
+\begin{tikzpicture}[
+    font=\normalsize,
+    >=Latex,
+    node distance=0.32cm,
+    box/.style={
+        draw,
+        rounded corners=2pt,
+        align=center,
+        text width=4.9cm,
+        inner sep=3pt
+    },
+    input/.style={
+        draw,
+        rounded corners=2pt,
+        fill=gray!10,
+        align=center,
+        text width=3.05cm,
+        inner sep=3pt
+    },
+    encoder/.style={box, fill=blue!9, draw=blue!65!black},
+    decoder/.style={box, fill=green!9, draw=green!50!black},
+    process/.style={box, fill=gray!7},
+    group/.style={
+        draw,
+        dashed,
+        rounded corners=4pt,
+        inner sep=5pt
+    },
+    flow/.style={->, thick},
+    feedback/.style={->, thick, dashed}
+]
+
+% Encoder column
+\node[input] (inputA) at (-1.76,0)
+    {\textbf{A: Answer-agnostic}\\Passage only};
+\node[input] (inputB) at (1.76,0)
+    {\textbf{B: Answer-aware}\\Passage + answer};
+
+\node[process, anchor=north] (tokenizer) at ([yshift=-0.45cm]0,0 |- inputA.south)
+    {SentencePiece tokenizer\\Text $\rightarrow$ subword token IDs};
+\node[process, below=of tokenizer] (embedding)
+    {Shared token embeddings (512-d)};
+
+\node[below=0.55cm of embedding, font=\normalsize\bfseries] (encTitle)
+    {Encoder block ($\times 6$)};
+\node[encoder, below=0.15cm of encTitle] (encAttn)
+    {RMSNorm $\rightarrow$ bidirectional\\self-attention (8 heads)\\$\rightarrow$ dropout + residual};
+\node[encoder, below=of encAttn] (encFFN)
+    {RMSNorm $\rightarrow$ feed-forward\\$512 \rightarrow 2048 \rightarrow 512$ (ReLU)\\$\rightarrow$ dropout + residual};
+
+\begin{scope}[on background layer]
+\node[group, draw=blue!65!black, fit=(encTitle)(encAttn)(encFFN)] (encGroup) {};
+\end{scope}
+
+\node[process, below=0.45cm of encGroup] (encOutput)
+    {Final RMSNorm\\Encoder hidden states};
+
+\draw[flow] (inputA.south) -- (tokenizer.north -| inputA.south);
+\draw[flow] (inputB.south) -- (tokenizer.north -| inputB.south);
+\draw[flow] (tokenizer) -- (embedding);
+\draw[flow] (embedding) -- (encGroup);
+\draw[flow] (encAttn) -- (encFFN);
+\draw[flow] (encGroup) -- (encOutput);
+
+% Decoder column
+\node[process, anchor=north] (prevTokens) at (7.15,0.55)
+    {Start token + previous question\\tokens (reference in training,\\generated at inference)};
+\node[process, below=of prevTokens] (decEmbedding)
+    {Shared token embeddings (512-d)};
+
+\node[below=0.55cm of decEmbedding, font=\normalsize\bfseries] (decTitle)
+    {Decoder block ($\times 6$)};
+\node[decoder, below=0.15cm of decTitle] (decAttn)
+    {RMSNorm $\rightarrow$ masked\\self-attention (8 heads)\\$\rightarrow$ dropout + residual};
+\node[decoder, below=of decAttn] (crossAttn)
+    {RMSNorm $\rightarrow$ cross-attention\\(queries: decoder; keys, values:\\encoder) $\rightarrow$ dropout + residual};
+\node[decoder, below=of crossAttn] (decFFN)
+    {RMSNorm $\rightarrow$ feed-forward\\$512 \rightarrow 2048 \rightarrow 512$ (ReLU)\\$\rightarrow$ dropout + residual};
+
+\begin{scope}[on background layer]
+\node[group, draw=green!50!black, fit=(decTitle)(decAttn)(crossAttn)(decFFN)] (decGroup) {};
+\end{scope}
+
+\node[process, below=0.45cm of decGroup] (projection)
+    {Final RMSNorm\\Tied output projection + softmax};
+\node[process, below=of projection] (output)
+    {Next question token\\(repeat until end-of-sequence)};
+
+\draw[flow] (prevTokens) -- (decEmbedding);
+\draw[flow] (decEmbedding) -- (decGroup);
+\draw[flow] (decAttn) -- (crossAttn);
+\draw[flow] (crossAttn) -- (decFFN);
+\draw[flow] (decGroup) -- (projection);
+\draw[flow] (projection) -- (output);
+
+% Cross-attention input
+\coordinate (xa) at (3.95,0);
+\draw[flow, blue!70!black]
+    (encOutput.east) -| (xa |- crossAttn.west) -- (crossAttn.west);
+\path (xa |- encOutput.east) -- (xa |- crossAttn.west)
+    node[midway, rotate=90, fill=white, inner sep=2pt, text=blue!70!black]
+    {Encoder states};
+
+% Autoregressive feedback
+\draw[feedback]
+    (output.east) -- ++(0.55,0) |- (prevTokens.east);
+\path (output.east) ++(0.55,0) coordinate (fbBottom);
+\path (fbBottom) -- (fbBottom |- prevTokens.east)
+    node[midway, rotate=90, fill=white, inner sep=2pt]
+    {Generated tokens (inference)};
+
+\end{tikzpicture}
   \caption{T5-small, fine-tuned separately for passage-only (A) and passage-plus-answer (B)
     input. Each dashed block is repeated six times. Encoder states feed every decoder
     cross-attention layer, and generated tokens are fed back during inference. Within each
