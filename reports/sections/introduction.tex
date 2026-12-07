@@ -9,7 +9,8 @@ takes time, and old questions get passed around between students. A model that d
 questions for an instructor to review could save some of that work.
 
 We study question generation: given a passage, write a question that the passage answers. We
-fine-tune T5-small, the smallest Text-to-Text Transfer Transformer~\citep{raffel2020exploring},
+fine-tune T5-small, the 60M-parameter version of the Text-to-Text Transfer Transformer
+(T5)~\citep{raffel2020exploring},
 on the Stanford Question Answering Dataset (SQuAD 1.1)~\citep{rajpurkar2016squad} in two
 configurations with the same architecture, data and training settings. The
 \emph{answer-agnostic} model receives only the passage, which is how we picture an instructor

@@ -49,11 +49,11 @@ questions about the same passage are not independent.
 \end{table}
 
 \paragraph{What improved.} Giving the model the answer improves all three metrics
-(Table~\ref{tab:quant}): BLEU rises by 13.9 points (95\% interval 13.3--14.4), and ROUGE-L and
-METEOR by 0.21 (intervals 0.208--0.219 and 0.213--0.225). The gain is broad: the answer-aware
+(Table~\ref{tab:quant}): BLEU rises by 13.9 points (95\% interval 13.3--14.4), ROUGE-L by 0.21
+(0.208--0.219) and METEOR by 0.22 (0.213--0.225). The gain is broad: the answer-aware
 question has the higher ROUGE-L in 77.1\% of examples and the lower in 16.3\%. It improves on
-every reference question type, most for ``when'' (0.32 to 0.58 ROUGE-L) and ``where'' (0.23
-to 0.50); among the wh-words, both models score lowest on ``which''. The answer seems to tell
+every reference question type, most for ``where'' (0.23 to 0.50 ROUGE-L) and ``when'' (0.32
+to 0.58); among the wh-words, both models score lowest on ``which''. The answer seems to tell
 the model what kind of question to ask: its question word matches the reference's in 73.1\% of
 examples, against 47.5\%.
 
@@ -61,7 +61,7 @@ examples, against 47.5\%.
 answer-agnostic model. It gets the same input for every question about a passage, so it writes
 one question per passage while the references ask 5.1 different ones, and at most one of them
 can match. When any question about the passage counts as a reference, the gap shrinks from
-13.9 to 2.0 BLEU and from 0.21 to 0.03 ROUGE-L and METEOR. Most of the single-reference gap
+13.9 to 2.0 BLEU, and from about 0.2 to 0.03 in ROUGE-L and METEOR. Most of the single-reference gap
 therefore measures whether a model asks about the same fact as the reference, not whether it
 writes a better question. Second, word overlap rewards copying: both models copy far more of
 the passage than the references do, so a question that copies a sentence and adds a question
