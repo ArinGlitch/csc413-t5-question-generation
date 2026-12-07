@@ -101,11 +101,11 @@ planned run as completed.
 
 ## 5. Final checks before submitting
 
-- [ ] Exactly 8 main pages in the NeurIPS 2026 template; references may go beyond.
-- [ ] All figure text about body size at actual print size.
+- [x] Exactly 8 main pages in the NeurIPS 2026 template; references may go beyond.
+- [x] All figure text about body size at actual print size.
 - [ ] Every number in the report appears in a generated file listed above.
 - [ ] No dummy/pilot data anywhere in results, README, figures or report.
-- [ ] README covers every item in section 1.
+- [x] README covers every item in section 1.
 - [ ] Repository can be understood and run from a fresh clone; weights link works.
-- [ ] `github.txt` contains the accessible repository URL.
+- [x] `github.txt` contains the accessible repository URL.
 - [ ] Actual contribution statement agreed by all four members.

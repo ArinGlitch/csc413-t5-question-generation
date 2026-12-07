@@ -1,8 +1,8 @@
 """Bundle the report for Overleaf (or any LaTeX install) as a single zip.
 
 Writes reports/report_bundle.zip with main.tex and references.bib at the top level, plus
-sections/, tables/ and the figures the sections include, in the layout main.tex expects.
-Add the official neurips_2026.sty to the project (Overleaf's NeurIPS 2026 template has it).
+sections/, tables/, the figures the sections include and neurips_2026.sty, in the layout
+main.tex expects, so the zip compiles as a new Overleaf project on its own.
 
     python scripts/bundle_report.py
 """
@@ -31,6 +31,7 @@ def main():
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as bundle:
         bundle.write(REPORT / "main.tex", "main.tex")
         bundle.write(REPORT / "references.bib", "references.bib")
+        bundle.write(REPORT / "neurips_2026.sty", "neurips_2026.sty")
         for path in tex[1:]:
             bundle.write(path, f"sections/{path.name}")
         for path in tables:

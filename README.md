@@ -8,6 +8,8 @@ two independently fine-tuned **T5-small** models:
 - **Answer-agnostic baseline:** `generate question: context: [passage]`
 - **Answer-aware:** `generate question: answer: [answer] context: [passage]`
 
+**Final report:** [`reports/final_report.pdf`](reports/final_report.pdf)
+
 Both models are trained on the same article-level splits and evaluated on the held-out SQuAD test split.
 
 ## Setup and run
