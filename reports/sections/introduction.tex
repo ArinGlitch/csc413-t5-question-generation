@@ -1,0 +1,28 @@
+% Introduction (rubric: 4 marks). Revised from the proposal.
+
+\section{Introduction}
+\label{sec:introduction}
+
+Instructors need new practice questions every term. Self-testing improves long-term
+retention~\citep{roediger2006test}, so these questions are worth having, but writing them
+takes time, and old questions get passed around between students. A model that drafts
+questions for an instructor to review could save some of that work.
+
+We study question generation: given a passage, write a question that the passage answers. We
+fine-tune T5-small, the smallest Text-to-Text Transfer Transformer~\citep{raffel2020exploring},
+on the Stanford Question Answering Dataset (SQuAD 1.1)~\citep{rajpurkar2016squad} in two
+configurations with the same architecture, data and training settings. The
+\emph{answer-agnostic} model receives only the passage, which is how we picture an instructor
+using it, and it is our baseline. The \emph{answer-aware} model also receives a target
+answer; since that is the only difference, any change in the questions comes from the answer.
+We want to know
+whether that extra input produces better questions, and whether it is worth asking someone to
+pick the answers.
+
+Standard metrics compare a generated question with one reference question, even though a
+passage supports many good questions. So besides BLEU, ROUGE-L and METEOR, we also score
+against every question written for the passage, and one of us rated 50 test examples blind.
+Our main finding is that the answer-aware model's large lead on the usual metrics (13.9 BLEU)
+comes mostly from asking about the same fact as the reference. With all references counted
+the gap is 2.0 BLEU, and in the human rating both models wrote the same number of acceptable
+questions.

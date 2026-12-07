@@ -1,0 +1,23 @@
+% Background and related work (rubric: 4 marks). Revised from the proposal.
+
+\section{Background and related work}
+\label{sec:related_work}
+
+Question generation (QG) turns a passage into a question, the reverse of extractive question
+answering~\citep{du2017learning}. In answer-aware QG the model is told which span to ask
+about; in answer-agnostic QG it has to choose. \citet{du2017learning} trained an
+attention-based sequence-to-sequence model for QG on SQuAD and compared sentence- and
+paragraph-level inputs.
+
+For education, \citet{dugan2022feasibility} tested answer-agnostic QG on textbook passages and
+found that grammatical questions were often irrelevant or hard to interpret. Expert-rated
+acceptability went from 33\% to 83\% when the passages were replaced with human-written
+summaries. This is why we rate relevance and answerability by hand instead of relying only on
+overlap with a reference.
+
+T5~\citep{raffel2020exploring} treats every task as mapping input text to output text, so QG
+needs only a task prefix and fine-tuning. QG is usually scored with
+BLEU~\citep{papineni2002bleu}, ROUGE-L~\citep{lin2004rouge} and
+METEOR~\citep{banerjee2005meteor}, which count word overlap with a reference question. The
+answer-aware model gets extra information and SQuAD has one reference per answer, so we
+interpret its higher scores with care (Section~\ref{sec:quant}).

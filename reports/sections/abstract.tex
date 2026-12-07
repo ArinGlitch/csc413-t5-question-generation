@@ -1,23 +1,17 @@
-% Abstract draft. Data facts are final (reports/data_stats.json). Everything in \todo{...}
-% must be replaced with measured results from reports/results.csv before submission;
-% do not describe planned runs as completed. Needs \usepackage{xcolor} for the marker.
-\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Abstract. Numbers from reports/tables/results.md, reports/results_analysis.json and
+% reports/qualitative/summary.json.
 
 \begin{abstract}
-Practice questions help students check their understanding, but writing new ones takes
-instructors time. We study automatic question generation: given a text passage, a model
-writes a natural-language question that the passage answers. We fine-tune two independent
-copies of T5-small, a pretrained encoder--decoder Transformer, on the Stanford Question
-Answering Dataset (SQuAD) 1.1. The answer-agnostic model receives only the passage, matching
-our intended use where instructors do not select answers. The answer-aware model also
-receives a target answer from the passage. After removing duplicate questions, we split the
-data by Wikipedia article into 79,052 training, 8,372 validation and 10,535 test examples, so
-no article appears in more than one split. We compare the two models with BLEU, ROUGE-L and
-METEOR, which measure word overlap with a human-written reference question, and with a
-qualitative review of relevance and answerability.
-\todo{One sentence with the main quantitative result, e.g.\ the answer-aware model's BLEU /
-ROUGE-L / METEOR against the answer-agnostic model's, on the test set.}
-\todo{One sentence with the main qualitative finding, e.g.\ the most common failure pattern.}
-Because 58\% of SQuAD questions are ``what'' questions and only 1.4\% are ``why'' questions,
-\todo{state what this means for the question types the models generate, once measured}.
+Practice questions help students check their understanding, but writing them takes
+instructors time. We fine-tune two copies of T5-small on SQuAD 1.1 to write a question about
+a passage. One model sees only the passage (answer-agnostic), which matches how we expect
+instructors to use it, and the other also sees a target answer (answer-aware). We split the
+data by Wikipedia article and evaluate on 10,535 held-out examples with BLEU, ROUGE-L and
+METEOR, and with a blind human rating of 50 examples. Against the single reference question,
+the answer-aware model scores far higher (21.5 vs.\ 7.6 BLEU), but the gap drops to 2.0 BLEU
+when every question written for the passage counts as a reference. In the human rating, both
+models wrote 38 fully acceptable questions out of 50. The answer-aware question was preferred
+37 times to 10, mostly because it asked for the intended answer. Both models copy heavily
+from the passage and rarely ask ``why''. Single-reference scores therefore say more about
+whether a model picks the same fact as the reference than about question quality.
 \end{abstract}

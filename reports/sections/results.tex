@@ -1,0 +1,87 @@
+% Results section (rubric: Results 4 marks). Owners: training curves and human evaluation
+% (Urja, this file); quantitative results (Andy, sections/results_quantitative.tex).
+% Generated inputs, never edited by hand:
+%   figures/loss_curves.pdf  <- python -m qg.evaluation.report_figures
+%   tables/qualitative.tex   <- python -m qg.evaluation.results
+% Numbers: reports/tables/results.md and reports/qualitative/summary.json.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Training}
+\label{sec:training-curves}
+
+Figure~\ref{fig:loss} shows the loss curves of the two selected runs. Validation loss went
+down after every epoch (answer-agnostic 1.844, 1.816, 1.801; answer-aware 1.569, 1.540,
+1.531), so neither model had started to overfit after three epochs, although each epoch
+helped less than the one before. The answer-aware model has a lower loss throughout, which
+makes sense: knowing the answer removes most of the doubt about which question the reference
+asks.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/loss_curves.pdf}
+  \caption{Training loss (light: every 10 steps; dark: moving average over 500 steps) and
+    end-of-epoch validation loss (markers) of the selected runs.}
+  \label{fig:loss}
+\end{figure}
+
+\input{sections/results_quantitative}
+
+\subsection{Human evaluation}
+\label{sec:qualitative}
+
+To check what the metrics miss, we rated 50 test examples by hand. We drew them at random
+(seed 42, at most one per passage) before looking at any test outputs. For each example, one
+of us (Urja) saw the passage, the target answer and the two questions, labelled A and B in a
+random order, without knowing which model wrote which. Each question got a 0--2 score for
+relevance, answerability and grammar, a yes/no for whether it asks for the target answer, and
+failure tags from a fixed list. The rater also picked the question they would rather give
+students. We piloted this rubric on eight validation examples and fixed it before scoring.
+
+\input{tables/qualitative}
+
+Table~\ref{tab:qualitative} shows that the two models wrote the same number of good
+questions: 38 of 50 from each scored 2 on all three criteria. The difference is in what they
+ask about. Of the answer-aware questions, 42 asked for the target answer, compared with 5
+answer-agnostic ones. Without an answer, the answer-agnostic model usually picked another fact
+from the passage, and 39 of its questions were valid alternatives to the reference. The rater
+preferred the answer-aware question 37 times and the answer-agnostic one 10 times, with 3 ties
+(sign test, $p < 0.001$). When only one of the two questions was fully acceptable (16
+examples), that one was always preferred. When both were (30 examples), the answer-aware
+question won 27 times and the rest were ties, so there the preference came from targeting the
+answer.
+
+The two models also fail differently. Three answer-agnostic questions could not be answered
+from the passage at all, against none from the answer-aware model, but two answer-aware
+questions assumed something the passage does not say. Ambiguous wording was the most common
+problem for both (8 and 7 questions). Table~\ref{tab:examples} shows one success and one
+failure. We picked them to show these patterns, so they are not a random sample.
+
+\begin{table}[t]
+  \caption{A success and a failure from the rated sample (passages shortened). Scores are
+    relevance / answerability / grammar.}
+  \label{tab:examples}
+  \centering
+  \small
+  \begin{tabular}{@{}p{0.16\linewidth}p{0.80\linewidth}@{}}
+    \toprule
+    \multicolumn{2}{@{}l}{\textbf{Success} (test ID 56f7fde8a6d7ea1400e17368, answer
+      \emph{rebuild St.\ Peter's Basilica})} \\
+    Passage & \ldots{} Tetzel \ldots{} was sent to Germany \ldots{} to sell indulgences to
+      raise money to rebuild St.\ Peter's Basilica in Rome. \\
+    Reference & Why was Tetzel seeking money in Germany? \\
+    Agnostic & In what year was Johann Tetzel sent to Germany to sell indulgences? \hfill 2/2/2 \\
+    Aware & What did Tetzel sell indulgences to raise money for? \hfill 2/2/2, preferred \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Failure} (test ID 57266193dd62a815002e832b, answer
+      \emph{crust})} \\
+    Passage & \ldots{} a layered model of the Earth, with a crust and lithosphere on top, the
+      mantle below \ldots{} \\
+    Reference & In the layered model of the Earth, the outermost layer is what? \\
+    Agnostic & What are seismologists able to use in reverse to image the interior of the
+      Earth? \hfill 2/2/2, preferred \\
+    Aware & What part of the earth is on top of the lithosphere? \hfill 1/1/2, unsupported \\
+    \bottomrule
+  \end{tabular}
+\end{table}

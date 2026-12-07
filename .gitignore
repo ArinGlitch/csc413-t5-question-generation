@@ -27,3 +27,12 @@ htmlcov/
 *.pt
 *.pth
 *.safetensors
+
+# Report build artifacts
+reports/report_bundle.zip
+reports/*.aux
+reports/*.bbl
+reports/*.blg
+reports/*.log
+reports/*.out
+reports/main.pdf

@@ -1,11 +1,16 @@
 # Study Question Generation with T5
 
-UTM CSC413 four-person project comparing independently fine-tuned **T5-small** models:
+UTM CSC413 four-person project. Practice questions help students check their understanding,
+but writing them takes instructors time. We fine-tune T5-small, a pretrained encoder–decoder
+Transformer, to draft a question from a text passage for an instructor to review, and compare
+two independently fine-tuned **T5-small** models:
 
 - **Answer-agnostic baseline:** `generate question: context: [passage]`
 - **Answer-aware:** `generate question: answer: [answer] context: [passage]`
 
-Both Windows T5-small baselines are trained and evaluated on the held-out SQuAD test split.
+**Final report:** [`reports/final_report.pdf`](reports/final_report.pdf)
+
+Both models are trained on the same article-level splits and evaluated on the held-out SQuAD test split.
 
 ## Setup and run
 
@@ -97,6 +102,10 @@ flowchart LR
   B --> O[Generated question]
 ```
 
+Detailed forward pass (also Figure 3 of the report):
+
+![T5-small encoder-decoder used for both models](figures/model_architecture.png)
+
 Both runs start from `google-t5/t5-small` independently. Each has **60,506,624
 trainable parameters**, measured with the trainer's parameter count in each run's
 `provenance.json`.
@@ -129,6 +138,15 @@ articles. `python -m qg.data.stats` recomputes the dataset statistics and trunca
 into `reports/data_stats.json` and draws `figures/data_word_lengths.pdf` and
 `figures/data_token_lengths.pdf`; cite numbers from that file.
 
+Summary statistics of the training split (`reports/data_stats.json`):
+
+- Passages average 116.7 words (median 107, max 653); questions 10.1 words (median 10);
+  answers have a median of 2 words, and 75.0% have at most 3.
+- Each passage has 4.65 questions on average (max 24), so one input has several valid targets.
+- Question types: 58.0% "what", 10.8% "who", 10.6% "how", 6.8% "which", 6.5% "when",
+  4.2% "where", 1.4% "why".
+- 64.5% of a question's words also appear in its passage.
+
 Both modes use identical splits. The answer-agnostic mode is the baseline for testing the
 value of explicit answer conditioning. A passage may have multiple target questions,
 which makes answer-agnostic targets ambiguous.
@@ -142,7 +160,7 @@ in 13 of 10,535 examples (0.12%). The answer prefix itself is never truncated.
 
 ## Training and tuning
 
-The two Windows baselines used the same fixed settings to isolate the effect of answer
+The two models used the same fixed settings to isolate the effect of answer
 conditioning. Both ran for three epochs with initial learning rate `3e-4`, linear decay,
 per-device batch size 8, gradient accumulation 2, weight decay 0.01, and seed 42.
 The RTX 4090 Laptop GPU runs used BF16 mixed precision, TF32, pinned memory, batching
@@ -150,12 +168,12 @@ by length, and fused AdamW. The trainer selects the checkpoint with lowest valid
 loss and records the Git commit, dirty-tree flag, config, package versions, split hashes,
 parameter counts, and training metrics.
 
-The original test scores use the fixed, untuned baseline settings. The matched
-validation-only search compares `1e-4`, `3e-4`, and `5e-4` at the same three-epoch budget
-for each mode. The existing baselines supply the `3e-4` entries, and the two alternatives
-are run independently for both modes. Keep the other settings fixed, then select each
-mode's learning rate and checkpoint by minimum epoch-end validation loss. An exact tie
-keeps the baseline. This design selects a checkpoint within the three-epoch budget.
+We tuned the learning rate on the validation split only, comparing `1e-4`, `3e-4` and
+`5e-4` with the same three-epoch budget for each mode. The two original runs supply the
+`3e-4` entries, and the other two rates were trained separately for both modes with every
+other setting fixed. For each mode we kept the learning rate and checkpoint with the lowest
+epoch-end validation loss (an exact tie would have kept the original run). The test set was
+not used for any of these choices.
 
 In the Windows project environment, queue the four additional runs with
 `python -u scripts/run_windows_lr_search.py`. The script records its validation losses
@@ -168,7 +186,7 @@ results are the final selections. The [search records](reports/windows_4090_lear
 | Answer-agnostic | 1.816060 | **1.800750** | 1.811221 |
 | Answer-aware | 1.552728 | **1.530825** | 1.535676 |
 
-| Windows baseline | Selected epoch | Validation loss | Run record | Report figure |
+| Model | Selected epoch | Validation loss | Run record | Report figure |
 | --- | ---: | ---: | --- | --- |
 | Answer-agnostic | 3 | 1.800750 | [run record](reports/windows_4090_answer_agnostic_records/README.md) | [PDF](reports/windows_4090_answer_agnostic_records/figures/windows_4090_answer_agnostic_loss.pdf) |
 | Answer-aware | 3 | 1.530825 | [run record](reports/windows_4090_answer_aware_records/README.md) | [PDF](reports/windows_4090_answer_aware_records/figures/windows_4090_answer_aware_loss.pdf) |
@@ -195,31 +213,83 @@ judgments of relevance, answerability and grammar.
 | Answer-aware | 21.5274 | 0.473881 | 0.480196 |
 
 Both rows cover 10,535 test IDs using batch size 8, four beams, and deterministic
-decoding. The answer-aware baseline scored higher on all three reference-overlap
+decoding. The answer-aware model scored higher on all three reference-overlap
 metrics when given the dataset answer. The [results CSV](reports/results.csv) records
 the measured scores. The run records' hand-picked examples are preliminary. The
 report's qualitative examples come from the separate blinded evaluation.
 
-Human evaluation follows the [blinded protocol](reports/qualitative/protocol.md).
-Both models are scored as A/B on the same
-[50 frozen test examples](reports/qualitative/sample_manifest.json).
-After preparing the test split, create the scoring sheet from the archived Windows
-predictions used for the results above:
+### Human evaluation
 
-```bash
-python -m qg.evaluation.qualitative prepare \
-  --agnostic reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test.jsonl \
-  --aware reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test.jsonl
-```
+Both models were rated blind (A/B in random order) on the same
+[50 frozen test examples](reports/qualitative/sample_manifest.json), following the
+[protocol](reports/qualitative/protocol.md); one rater, 2026-12-03.
 
-Score the sheet before opening the separate blind key. Follow the protocol for
-unblinding and summarizing. Keep the hand-picked run examples separate from the
-examples drawn from the scored sample.
+| | Answer-agnostic | Answer-aware |
+| --- | :---: | :---: |
+| Relevance (0 / 1 / 2) | 3 / 3 / 44 | 0 / 3 / 47 |
+| Answerability (0 / 1 / 2) | 3 / 8 / 39 | 0 / 8 / 42 |
+| Grammar (0 / 1 / 2) | 1 / 4 / 45 | 1 / 6 / 43 |
+| All three scored 2 | 38 | 38 |
+| Asks for the target answer | 5 | 42 |
+
+The answer-aware question was preferred 37 times to 10 (3 ties; sign test p < 0.001), mainly
+because it asks for the intended answer: both models wrote 38 fully acceptable questions. When
+every question on the passage counts as a reference, the BLEU gap falls from 13.9 to 2.0
+(`reports/results_analysis.json`), so most of the single-reference gap reflects which fact a
+question asks about rather than its quality. Full records:
+[`records.csv`](reports/qualitative/records.csv), [`summary.json`](reports/qualitative/summary.json).
+
+### Is the performance reasonable?
+
+Yes, for a 60M-parameter model trained for three epochs. Validation loss fell after every
+epoch with no sign of overfitting (see the curves above). In the blind rating, 38 of 50
+questions from each model (76%; 95% Wilson interval 63–86%) were fully acceptable, and only
+3 answer-agnostic and 2 answer-aware questions were wrong about the passage or unanswerable;
+the rest of the rejected ones were ambiguous or awkward. The answer-agnostic model's low
+single-reference BLEU (7.6) is mostly a property of the metric: it asks one question per
+passage while the passage has 5.1 reference questions, and with all of them as references it
+scores 27.4 BLEU against the answer-aware model's 29.3. The main weakness is variety: both
+models mostly ask recall questions and rarely ask "why", like SQuAD itself.
+
+### One successful and one unsuccessful test example
+
+Both are from the rated sample; full passages, scores and tags are in
+[`reports/qualitative_examples.md`](reports/qualitative_examples.md).
+
+**Success** (`56f7fde8a6d7ea1400e17368`). Passage: "In 1516, Johann Tetzel … was sent to Germany …
+to sell indulgences to raise money to rebuild St. Peter's Basilica in Rome." Target answer:
+*rebuild St. Peter's Basilica*. Reference: "Why was Tetzel seeking money in Germany?"
+Answer-aware: "What did Tetzel sell indulgences to raise money for?" (relevance 2, answerability
+2, grammar 2, asks for the answer, preferred). The question is correct but worded differently
+from the reference, so its sentence BLEU is only 5.5.
+
+**Failure** (`57266193dd62a815002e832b`). Passage: "… a layered model of the Earth, with a crust
+and lithosphere on top, the mantle below …" Target answer: *crust*. Reference: "In the layered
+model of the Earth, the outermost layer is what?" Answer-aware: "What part of the earth is on top
+of the lithosphere?" (relevance 1, answerability 1, grammar 2; unsupported, wrong relation). The
+model reverses the passage's relation even though it was given the answer; the answer-agnostic
+question ("What are seismologists able to use in reverse to image the interior of the Earth?",
+2 / 2 / 2) was preferred.
+
+To reproduce the sheet: `python -m qg.evaluation.qualitative prepare --agnostic
+reports/windows_4090_answer_agnostic_records/test/windows_4090_answer_agnostic_test.jsonl
+--aware reports/windows_4090_answer_aware_records/test/windows_4090_answer_aware_test.jsonl`,
+then `unblind` and `summarize` as described in the protocol.
+
+The report's tables of tuning and human-evaluation results are generated from these run
+records with `python -m qg.evaluation.results`, and its combined loss figure with
+`python -m qg.evaluation.report_figures` (see `reports/README.md`).
 
 ## Ethics and limitations
 
 Generated questions may be misleading, unanswerable or factually wrong; a teacher should
-review them before assessment use. Wikipedia coverage and English-only training limit
+review them before assessment use. In the blind rating, 3 of 50 answer-agnostic questions had
+no answer in the passage and 3 of the 100 rated questions assumed something it does not say.
+
+Limitations: each automatic score uses one reference question; the human rating covers 50
+examples with one rater; the answer-aware model is given the gold answer, so its results are
+an upper bound for real use; each model was trained once (one seed) with a three-value
+learning-rate search; and we did not test on real course material. Wikipedia coverage and English-only training limit
 representativeness. Do not use scores as a proxy for pedagogical value. Keep private
 student data, secrets, model weights, and full downloaded datasets out of Git. The
 reviewed prediction files contain evaluation evidence and live in the run records
@@ -227,14 +297,15 @@ under `reports/`.
 
 ## Team and structure
 
-| Member | Planned responsibilities |
+| Member | Actual contributions |
 | --- | --- |
-| Aaryan | T5 model development, training and experiment records |
-| John | SQuAD preprocessing, splits and data checks |
-| Andy | BLEU, ROUGE-L, METEOR and quantitative analysis |
-| Urja | Model debugging, qualitative evaluation and report integration |
+| Aaryan Gupta | Project setup; training and generation code; trained both T5-small models and ran the learning-rate search on the RTX 4090; run records and released weights; Model Architecture section and figure |
+| John Luc | SQuAD cleaning, article-level splits, leakage checks, truncation audit, data statistics and figures; Data section |
+| Andy Tran | Metric analysis (multi-reference scores, paired bootstrap, question types, copying); regenerated all test predictions from the released weights as a reproducibility check; Quantitative Results section |
+| Urja Sood | Blinded human-evaluation protocol, tool, pilot and scoring of the 50 test examples; review and verification of the trained models and scores; report tables, loss figure and assembly; Results (training, human evaluation, examples), Limitations and Ethics sections; first drafts of the shared sections |
+| All | Abstract, Introduction, Related Work, Discussion and Conclusion (reviewed and edited together) |
 
-Update planned responsibilities to reflect actual contributions before submission.
+The Git history and pull requests #1–#6 record who wrote what.
 
 `src/qg/data/` contains preprocessing; `src/qg/models/` training and generation;
 `src/qg/evaluation/` scoring, plotting and the blinded qualitative review; `configs/` run
@@ -247,8 +318,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 ## Collaboration and submission
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and teammate invitations. Public read
-access does not grant write access: invite John, Andy and Urja once their GitHub usernames
-are known. The provided course handout requires a NeurIPS report of exactly eight main
-pages (references may be extra) plus `github.txt`, due **December 8, 2026**. The December 1
-instructor-access email requirement applies only if the repository becomes private.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull-request workflow. The report
+follows the NeurIPS 2026 template with exactly eight main pages (references may run over) and
+is due **December 8, 2026**; this repository's link is submitted on Crowdmark. The repository
+is public, so no instructor-access email was needed.

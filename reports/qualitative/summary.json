@@ -1,0 +1,98 @@
+{
+  "protocol_version": "1.1",
+  "records": "reports/qualitative/records.csv",
+  "records_sha256": "10407347c3a6a3e245c4adf9c0005945e659ec2ab34078051f224ff22abee4f2",
+  "examples": 50,
+  "reviewers": [
+    "Urja"
+  ],
+  "models": {
+    "answer_agnostic": {
+      "score_counts": {
+        "relevance": {
+          "0": 3,
+          "1": 3,
+          "2": 44
+        },
+        "answerability": {
+          "0": 3,
+          "1": 8,
+          "2": 39
+        },
+        "grammar": {
+          "0": 1,
+          "1": 4,
+          "2": 45
+        }
+      },
+      "score_means": {
+        "relevance": 1.82,
+        "answerability": 1.72,
+        "grammar": 1.88
+      },
+      "fully_acceptable": 38,
+      "targets_supplied_answer_yes": 5,
+      "failure_tag_counts": {
+        "unanswerable": 3,
+        "wrong_target_answer": 42,
+        "unsupported_or_hallucinated": 1,
+        "ambiguous_or_underspecified": 8,
+        "duplicate_or_near_copy": 2,
+        "fragment_or_ungrammatical": 1,
+        "awkward_but_understandable": 4,
+        "valid_alternative_to_reference": 39
+      },
+      "questions_without_tags": 0
+    },
+    "answer_aware": {
+      "score_counts": {
+        "relevance": {
+          "0": 0,
+          "1": 3,
+          "2": 47
+        },
+        "answerability": {
+          "0": 0,
+          "1": 8,
+          "2": 42
+        },
+        "grammar": {
+          "0": 1,
+          "1": 6,
+          "2": 43
+        }
+      },
+      "score_means": {
+        "relevance": 1.94,
+        "answerability": 1.84,
+        "grammar": 1.84
+      },
+      "fully_acceptable": 38,
+      "targets_supplied_answer_yes": 42,
+      "failure_tag_counts": {
+        "wrong_target_answer": 7,
+        "unsupported_or_hallucinated": 2,
+        "ambiguous_or_underspecified": 7,
+        "duplicate_or_near_copy": 2,
+        "fragment_or_ungrammatical": 1,
+        "awkward_but_understandable": 6,
+        "wrong_entity_or_relation": 1,
+        "valid_alternative_to_reference": 41
+      },
+      "questions_without_tags": 0
+    }
+  },
+  "pairwise_preference": {
+    "answer_agnostic": 10,
+    "answer_aware": 37,
+    "tie": 3,
+    "neither": 0
+  },
+  "sign_test_two_sided_p": 9.848878492846325e-05,
+  "identical_predictions": 0,
+  "notes": [
+    "Scores are ordinal (0-2); report the counts, with means as secondary.",
+    "fully_acceptable = relevance, answerability and grammar all scored 2.",
+    "The sign test uses only decisive preferences (ties and 'neither' excluded)."
+  ]
+}

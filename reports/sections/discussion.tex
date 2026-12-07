@@ -1,0 +1,28 @@
+% Discussion (rubric: 4 marks). Every number is from Section~\ref{sec:results}.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Does giving the answer help?} It depends on what the instructor wants. For a
+question about a specific fact, yes: the answer-aware model asked for the given answer in 42
+of 50 cases and was preferred 37 times to 10. For any good question about the passage, we saw
+no difference. Both models wrote 38 acceptable questions, and most of the BLEU gap disappears
+when all of the passage's questions count as references. So the usual single-reference gap
+mostly measures whether a model picked the same fact as the crowdworker who wrote the
+reference.
+
+\paragraph{Metrics versus the rater.} Low overlap did not mean a bad question. The
+answer-agnostic model scores 7.6 BLEU, yet 39 of its 50 rated questions were valid questions
+about a different fact, and the successful answer-aware question in Table~\ref{tab:examples}
+has a sentence-level BLEU of only 5.5. High overlap did not guarantee a correct question
+either. Both models copy long spans of the passage (Table~\ref{tab:quant}), and the failed
+example reuses the passage's words but flips the relation between them.
+
+\paragraph{Is the performance reasonable?} We think so for a 60M-parameter model trained for
+three epochs. The curves show no overfitting, and 38 of 50 questions from each model (76\%,
+95\% Wilson interval 63--86\%) could be used as they are. Only 3 answer-agnostic and 2
+answer-aware questions were wrong about the passage or unanswerable; the other rejected ones
+were mostly ambiguous or awkward, which an instructor can fix quickly. The bigger weakness is
+variety. Like SQuAD, where 1.5\% of test questions start with ``why'', both models mostly ask
+recall questions. Asking for explanations would need different training data, not just more
+training.
